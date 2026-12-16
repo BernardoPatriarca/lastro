@@ -1,0 +1,34 @@
+{
+  "name": "Lastro",
+  "pitch": "Offline personal finance app for Android that tracks income, spending, investments and credit card bills, and shows how much you can still put on the card without spending money you don't have yet.",
+  "stack": ["Flutter", "Dart", "Riverpod", "go_router", "drift", "SQLite", "fl_chart"],
+  "cover": "cover-1200x750.webp",
+  "images": [
+    {
+      "src": "01-home-1080.webp",
+      "srcset": "01-home-800.webp 800w, 01-home-1080.webp 1080w",
+      "alt": "Home screen of the Lastro app in dark theme: amount safe to spend on credit, open bills, pending fixed bills, account balance and alerts",
+      "caption": "Home: how much can still go on the card, and why"
+    },
+    {
+      "src": "03-quick-entry-credit-1080.webp",
+      "srcset": "03-quick-entry-credit-800.webp 800w, 03-quick-entry-credit-1080.webp 1080w",
+      "alt": "Quick entry form for a credit card purchase in 3 installments, showing the bill it goes into and the amount left after the purchase",
+      "caption": "Quick entry: the impact of a purchase before saving it"
+    },
+    {
+      "src": "04-card-bill-1080.webp",
+      "srcset": "04-card-bill-800.webp 800w, 04-card-bill-1080.webp 1080w",
+      "alt": "Credit card detail with the current bill total, closing and due dates, chips for past and future bills and the list of charges",
+      "caption": "Card bills, current and upcoming"
+    },
+    {
+      "src": "05-investments-1080.webp",
+      "srcset": "05-investments-800.webp 800w, 05-investments-1080.webp 1080w",
+      "alt": "Investments screen with total net worth, a one-year line chart, three investments with their share of the portfolio and two savings goals",
+      "caption": "Investments and goals"
+    }
+  ],
+  "repoUrl": "https://github.com/BernardoPatriarca/lastro",
+  "status": "personal project, not deployed"
+}

@@ -181,7 +181,15 @@ class _LinhaInvestimento extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            ValorMonetario(saldo, estilo: const TextStyle(fontSize: 14)),
+            // Saldos grandes reduzem a fonte em telas estreitas em vez de estourar.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 140),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: ValorMonetario(saldo, estilo: const TextStyle(fontSize: 14)),
+              ),
+            ),
           ],
         ),
       ),

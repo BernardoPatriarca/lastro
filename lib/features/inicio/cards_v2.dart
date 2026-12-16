@@ -156,7 +156,13 @@ class ProjecaoCard extends ConsumerWidget {
                             ?.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                   if (p.passaDosGanhos)
-                    const ChipStatus('Passa dos ganhos', tom: TomStatus.negativo),
+                    // Encolhe em telas estreitas em vez de estourar a linha.
+                    const Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: ChipStatus('Passa dos ganhos', tom: TomStatus.negativo),
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: 8),

@@ -1,84 +1,47 @@
 # Lastro
 
-App Android de finanças pessoais, offline e de uso individual. Separa ganhos, gastos e investimentos, controla faturas e parcelas do cartão, importa extratos OFX/CSV e calcula quanto ainda dá para gastar no crédito sem passar do saldo em conta ("Crédito seguro").
+Offline personal finance app for Android that tracks income, spending, investments and credit card bills, and shows how much you can still put on the card without spending money you don't have yet.
 
-Especificação completa: [CLAUDE.md](CLAUDE.md). Identidade visual: [lastro-brand/LEIAME.md](lastro-brand/LEIAME.md).
+<img src="docs/screenshots/01-home.png" alt="Home screen with the safe-to-spend-on-credit card, monthly totals and alerts" width="300">
 
-- Package: `com.bernardopatriarca.lastro`
-- Visual: identidade **ouro e grafite** — ouro `#D4AE63` sobre grafite, cores chapadas, Fraunces nos títulos e Inter (com números tabulares) no resto; tema escuro como padrão, claro e automático disponíveis.
-- Stack: Flutter · Riverpod · go_router · drift (SQLite) · fl_chart · local_auth · flutter_secure_storage
+## Features
 
-## O que o app faz
+- Accounts, transactions, transfers and balance adjustments, with a quick entry form.
+- Credit cards with billing cycles, installment purchases, future bills and bill payment.
+- "Safe credit": the amount you can still charge, recalculated live from account balances, open bills and pending fixed bills.
+- Fixed bills, installment plans and recurring income, with a 12-month projection.
+- Investments, savings goals, monthly budgets per category and reports.
+- OFX and CSV import with a review screen and duplicate detection; JSON backup and restore.
 
-- **Login** com senha (hash + salt) e biometria; bloqueio automático e espera de 30 s após 5 erros.
-- **Contas, lançamentos e transferências**, ajuste de saldo, lançamento rápido com teclado numérico.
-- **Cartões**: faturas por ciclo, compras à vista e parceladas, pagamento de fatura, limite usado/disponível.
-- **Compromissos**: gastos fixos e parcelados, receitas recorrentes, pendentes de um toque e projeção de 12 meses.
-- **Crédito seguro**: quanto ainda dá para gastar no crédito, com impacto em tempo real em cada compra.
-- **Início**: totais do mês, taxa de poupança, contas do mês, gastos por categoria e maiores gastos.
-- **Categorias e regras** de categorização; **importação** de OFX e CSV com revisão e deduplicação.
-- **Backup e restauração** em JSON, ocultar valores, tema escuro/claro/automático.
-- **Investimentos e metas**: patrimônio com evolução mensal, aportes, resgates e atualização de saldo; aporte mensal necessário por meta.
-- **Orçamento por categoria** com barras verde/amarela/vermelha e cópia do mês anterior.
-- **Início completo**: alertas, projeção do mês, top categorias com orçamento e progresso das metas.
-- **Notificações** de vencimento de faturas e contas fixas (opcionais).
-- **Relatórios**: evolução, comparativo com o mês anterior, média por categoria e fixos × variáveis.
+## Tech stack
 
-## Telas
+- **App:** Flutter 3.47, Dart 3.13, Material 3
+- **State and navigation:** Riverpod 3.4, go_router 18
+- **Data:** SQLite through drift 2.35 (versioned migrations), all on the device
+- **Other:** fl_chart, local_auth (biometrics), flutter_secure_storage, flutter_local_notifications
 
-Tema escuro (padrão):
+## Screenshots
 
-![Início e telas principais no tema escuro](design/capturas/etapa4-inicio-escuro.png)
-![Lançamentos e lançamento rápido](design/capturas/etapa5-escuro.png)
-![Cartões e investimentos](design/capturas/etapa6-escuro.png)
-![Login, Mais e demais telas](design/capturas/etapa7-escuro.png)
+| | |
+|---|---|
+| <img src="docs/screenshots/02-transactions.png" width="250"> | <img src="docs/screenshots/03-quick-entry-credit.png" width="250"> |
+| Transactions grouped by day, with pending bills on top | Credit purchase in 3 installments and what is left after it |
+| <img src="docs/screenshots/04-card-bill.png" width="250"> | <img src="docs/screenshots/05-investments.png" width="250"> |
+| Card detail with the current bill and the next ones | Net worth over the year, portfolio and goals |
+| <img src="docs/screenshots/06-commitments.png" width="250"> | |
+| Amount already committed for the next 12 months | |
 
-Tema claro:
-
-![Início no tema claro](design/capturas/etapa4-inicio-claro.png)
-![Cartões e investimentos no tema claro](design/capturas/etapa6-claro.png)
-
-Mockups de referência e o relatório do redesign (etapa por etapa) ficam em [`design/`](design/RELATORIO.md).
-
-## Pré-requisitos
-
-- Flutter (canal stable) e Android SDK no `PATH` (`flutter doctor` sem erros em "Android toolchain")
-- Celular Android com **Depuração USB** ligada
-
-## Comandos
+## Running locally
 
 ```bash
-flutter pub get                                    # baixa dependências
-flutter devices                                    # lista aparelhos conectados
-flutter run                                        # roda no celular (debug)
-flutter analyze                                    # análise estática (deve ficar sem avisos)
-flutter test                                       # testes
-dart run build_runner build                        # regera o código do drift (após mudar tabelas)
-dart run flutter_launcher_icons                    # regera o ícone do app
-dart run flutter_native_splash:create              # regera o splash
-flutter build apk --release                        # gera o APK (build/app/outputs/flutter-apk/app-release.apk)
-flutter build apk --release --split-per-abi        # APKs menores, um por arquitetura (use o arm64-v8a)
+flutter pub get
+flutter test
+flutter run                     # debug build on a device or emulator
+flutter build apk --release     # build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Em `flutter run` (debug), **Mais › Configurações** tem "Carregar dados fictícios" e "Apagar todos os dados" para testar o app sem seus dados reais. Isso não existe no APK de release.
+Demo data: in a debug build, Settings has "Carregar dados fictícios" (`lib/data/dados_ficticios.dart`, see `docs/demo-seed/`). Release builds don't have it. To retake the screenshots on an emulator: `docs/screenshots/capture.sh` (demo password `demo1234`).
 
-## Estrutura
+## Notes
 
-```
-lib/
-  core/        tema, formatadores, widgets base, router
-  data/        drift: tabelas, DAOs, serviços (escritas), providers reativos
-  domain/      regras de negócio puras, com testes (saldo, fatura, parcelas,
-               crédito seguro, compromissos, importação, backup...)
-  features/    uma pasta por tela (ui + providers)
-assets/
-  branding/    logos, ícone e imagens da splash
-  fonts/       Inter e Fraunces (embutidas, funcionam offline)
-design/        mockups, tokens, capturas e relatório do redesign
-lastro-brand/  originais da identidade visual
-test/          testes; arquivos de extrato fictícios em test/fixtures/
-```
-
-## Privacidade
-
-Os extratos reais ficam em `dados/`, ignorada pelo git. Nunca copie dados reais para código, seeds ou testes: eles entram só pela tela de importação. O backup não inclui a senha.
+Built for my own use, so the UI is in Brazilian Portuguese and there is no server or sync: everything stays in a local database. Money is stored as integer cents. PDF statement import is not implemented.

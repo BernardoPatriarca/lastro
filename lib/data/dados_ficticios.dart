@@ -22,7 +22,7 @@ import 'servicos/servico_lancamentos.dart';
 Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
   final agora = soData(hoje ?? DateTime.now());
   final mesAtual = Competencia.deData(agora);
-  final inicio = mesAtual.somarMeses(-3);
+  final inicio = mesAtual.somarMeses(-5);
   final lanc = ServicoLancamentos(db);
   final cartaoServ = ServicoCartao(db);
   final compServ = ServicoCompromisso(db);
@@ -44,7 +44,7 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
       nome: 'Banco Aurora (demo)',
       tipo: TipoConta.corrente,
       dataSaldoInicial: inicio.primeiroDia,
-      saldoInicial: const Value(318540),
+      saldoInicial: const Value(50000),
     ),
   );
   final poupanca = await db.contasDao.inserir(
@@ -109,9 +109,10 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
   const debito = FormaPagamento.debito;
   const dinheiro = FormaPagamento.dinheiro;
 
-  for (var m = 3; m >= 0; m--) {
+  for (var m = 5; m >= 0; m--) {
     // Ganhos: salário todo dia 5 e um freela de vez em quando.
     await ganho(m, 5, 520000, 'Salário', 'Salário');
+    if (m == 4) await ganho(m, 12, 60000, 'Extra', 'Freela: landing page');
     if (m == 2) await ganho(m, 17, 95000, 'Extra', 'Freela: site de cardápio');
     if (m == 0) await ganho(m, 2, 42000, 'Extra', 'Freela: ajuste em planilha');
     if (m == 1) await ganho(m, 26, 3870, 'Rendimentos', 'Cashback do mês');
@@ -164,6 +165,8 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
     );
   }
 
+  await credito(5, 10, 34900, 1, 'Óculos de sol', 'Compras');
+  await credito(4, 18, 59700, 3, 'Curso online de fotografia', 'Educação');
   await credito(3, 8, 21990, 1, 'Jaqueta de inverno', 'Compras');
   await credito(3, 22, 329000, 10, 'Geladeira frost free', 'Moradia');
   await credito(2, 12, 44970, 3, 'Fone de ouvido sem fio', 'Compras');
@@ -228,12 +231,11 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
     cartaoId: cartaoId,
   );
 
-  // Contas de meses anteriores ao atual já foram pagas (só o mês atual fica
-  // pendente), como numa vida financeira em dia.
-  final inicioDoMes = mesAtual.primeiroDia;
+  // Contas que já venceram foram pagas em dia; só as que ainda vão vencer
+  // ficam pendentes (nada de "atrasada" nas capturas).
   for (final o in await db.compromissosDao.todasOcorrencias()) {
     if (o.status == StatusOcorrencia.pendente &&
-        o.dataVencimento.isBefore(inicioDoMes)) {
+        o.dataVencimento.isBefore(agora)) {
       await compServ.pagarOcorrencia(o, data: o.dataVencimento);
     }
   }
@@ -252,38 +254,46 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
     nome: 'Carteira de FIIs (demo)',
     tipo: TipoInvestimento.fiis,
   );
-  // Começam com um saldo já existente (atualização de saldo, sem lançamento).
-  final antes = inicio.primeiroDia;
-  await inv.atualizarSaldo(investimentoId: reserva, saldo: 820000, data: antes);
-  await inv.atualizarSaldo(investimentoId: tesouro, saldo: 415000, data: antes);
-  await inv.atualizarSaldo(investimentoId: fiis, saldo: 186000, data: antes);
+  // Histórico de um ano: nos meses antes do período dos lançamentos, só
+  // atualizações de saldo (sem lançamento), crescendo aos poucos.
+  for (var k = 11; k >= 6; k--) {
+    final passo = 11 - k;
+    final data = noMes(k, 28);
+    await inv.atualizarSaldo(
+        investimentoId: reserva, saldo: 520000 + passo * 45000, data: data);
+    await inv.atualizarSaldo(
+        investimentoId: tesouro, saldo: 300000 + passo * 15000, data: data);
+    await inv.atualizarSaldo(
+        investimentoId: fiis, saldo: 120000 + passo * 9000, data: data);
+  }
 
-  // Aporte todo dia 8, alternando o destino.
-  final destinos = [reserva, tesouro, reserva, fiis];
-  for (var m = 3; m >= 0; m--) {
+  // Aporte todo dia 8, alternando o destino (índice = meses atrás).
+  final destinos = [reserva, tesouro, reserva, fiis, reserva, tesouro];
+  for (var m = 5; m >= 0; m--) {
     final data = noMes(m, 8);
     if (data.isAfter(agora)) continue;
     await inv.aportar(
       contaId: corrente,
-      valor: m == 0 ? 60000 : 50000,
+      valor: m == 0 ? 100000 : 90000,
       data: data,
       investimentoId: destinos[m],
       descricao: 'Aporte mensal',
     );
   }
   // Rendimento: a reserva foi atualizada hoje com o saldo do banco.
-  await inv.atualizarSaldo(investimentoId: reserva, saldo: 935470, data: agora);
+  await inv.atualizarSaldo(investimentoId: reserva, saldo: 1041230, data: agora);
 
   await inv.criarMeta(
     nome: 'Reserva de 6 meses',
-    valorAlvo: 1800000,
+    valorAlvo: 1500000,
     prazo: DateTime(agora.year + 1, agora.month, 28),
     investimentoId: reserva,
   );
   await inv.criarMeta(
     nome: 'Viagem de férias',
-    valorAlvo: 900000,
+    valorAlvo: 1200000,
     prazo: DateTime(agora.year + 1, 7, 1),
+    investimentoId: tesouro,
   );
 
   // ------------------------------------------- orçamento do mês
