@@ -122,6 +122,9 @@ tab "Investimentos"; shot 05-investments
 tab "Mais"; tap "Compromissos"; sleep 2.5; shot 06-commitments
 adb shell input keyevent KEYCODE_BACK; sleep 1
 
+tab "Mais"; tap "Relatórios"; sleep 5; shot 07-reports
+adb shell input keyevent KEYCODE_BACK; sleep 1
+
 adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null
 rm -f "$UI"
 echo "Done."

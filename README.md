@@ -28,8 +28,8 @@ Offline personal finance app for Android that tracks income, spending, investmen
 | Transactions grouped by day, with pending bills on top | Credit purchase in 3 installments and what is left after it |
 | <img src="docs/screenshots/04-card-bill.png" width="250"> | <img src="docs/screenshots/05-investments.png" width="250"> |
 | Card detail with the current bill and the next ones | Net worth over the year, portfolio and goals |
-| <img src="docs/screenshots/06-commitments.png" width="250"> | |
-| Amount already committed for the next 12 months | |
+| <img src="docs/screenshots/06-commitments.png" width="250"> | <img src="docs/screenshots/07-reports.png" width="250"> |
+| Amount already committed for the next 12 months | Income, spending and investments over the last 6 months |
 
 ## Running locally
 

@@ -4,7 +4,7 @@
 
 - Project type: mobile app (Android, Flutter).
 - Pitch: "Offline personal finance app for Android that tracks income, spending, investments and credit card bills, and shows how much you can still put on the card without spending money you don't have yet."
-- Main screens: home, transactions, quick entry (credit), card bill, investments, commitments.
+- Main screens: home, transactions, quick entry (credit), card bill, investments, commitments, reports.
 - Why I built it: not given; the README only says it was built for personal use.
 - README language: English (default). The previous Portuguese README is in `docs/README.old.md`.
 
@@ -30,7 +30,7 @@
 
 ## Fixed after the first pass
 
-- Reports screen: the 6-month bar chart was 6 × 62 px, slightly wider than the card on a common phone, and opened scrolled to the right, hiding July's income bar. It now uses the card width when the months fit and only scrolls when they don't (12 months). Covered by a test in `test/features/relatorios_test.dart`. The reports screen is still not in the README screenshots.
+- Reports screen: the 6-month bar chart was 6 × 62 px, slightly wider than the card on a common phone, and opened scrolled to the right, hiding July's income bar. It now uses the card width when the months fit and only scrolls when they don't (12 months). Covered by a test in `test/features/relatorios_test.dart`. The reports screen is now in the README screenshots (`07-reports.png`).
 
 ## Portfolio export
 
