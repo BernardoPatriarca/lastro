@@ -6,7 +6,13 @@ Offline personal finance app for Android that tracks income, spending, investmen
 
 ## Download
 
-[Latest APK](https://github.com/BernardoPatriarca/lastro/releases/latest/download/lastro.apk) (Android 7.0+). All versions: [Releases](https://github.com/BernardoPatriarca/lastro/releases).
+Latest APK for Android 7.0+, one file per CPU architecture:
+
+- [lastro-arm64-v8a.apk](https://github.com/BernardoPatriarca/lastro/releases/latest/download/lastro-arm64-v8a.apk): most phones from the last years. Pick this one if unsure.
+- [lastro-armeabi-v7a.apk](https://github.com/BernardoPatriarca/lastro/releases/latest/download/lastro-armeabi-v7a.apk): older 32-bit phones.
+- [lastro-x86_64.apk](https://github.com/BernardoPatriarca/lastro/releases/latest/download/lastro-x86_64.apk): emulators.
+
+All versions: [Releases](https://github.com/BernardoPatriarca/lastro/releases).
 
 ## Features
 
@@ -41,7 +47,7 @@ Offline personal finance app for Android that tracks income, spending, investmen
 flutter pub get
 flutter test
 flutter run                     # debug build on a device or emulator
-flutter build apk --release     # build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release --split-per-abi   # one APK per architecture
 ```
 
 Demo data: in a debug build, Settings has "Carregar dados fictícios" (`lib/data/dados_ficticios.dart`, see `docs/demo-seed/`). Release builds don't have it. To retake the screenshots on an emulator: `docs/screenshots/capture.sh` (demo password `demo1234`).
