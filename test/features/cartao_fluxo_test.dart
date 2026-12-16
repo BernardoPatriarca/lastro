@@ -72,7 +72,8 @@ void main() {
     // Detalhe e pagamento da fatura atual
     await tester.tap(find.text('Meu Cartão'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Fatura de'), findsOneWidget);
+    // Aparece no cartão ("Fatura de dezembro · aberta") e no resumo da fatura.
+    expect(find.textContaining('Fatura de'), findsWidgets);
     await tester.scrollUntilVisible(find.text('Pagar fatura'), 200,
         scrollable: find.byType(Scrollable).first);
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));

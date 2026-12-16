@@ -1,124 +1,139 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatadores/data.dart';
+import '../../core/formatadores/moeda.dart';
+import '../../core/theme/cores_lastro.dart';
 import '../../core/widgets/valor_monetario.dart';
 import '../../data/derivados.dart';
-import '../../core/theme/cores_lastro.dart';
+import '../../data/providers.dart';
+import '../../domain/enums.dart';
 
-/// Cartão "de verdade": gradiente na cor do cartão, fatura atual, limite usado.
-class CartaoVisual extends StatelessWidget {
+/// Cartão "de verdade": chapado na cor do cartão (sem degradê), com um círculo
+/// grande e sutil no canto, chip dourado, fatura atual em destaque e, no
+/// rodapé, datas de fechamento/vencimento e o disponível.
+class CartaoVisual extends ConsumerWidget {
   const CartaoVisual({super.key, required this.resumo, this.onTap});
 
   final ResumoCartao resumo;
   final VoidCallback? onTap;
 
+  // As cores de cartão são escuras e sóbrias: texto sempre em marfim.
+  static const _texto = PaletaLastro.marfim;
+  static const _apoio = Color(0xFFA39C8E);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tema = Theme.of(context);
-    final base = Color(resumo.cartao.cor);
-    final escuro = Color.lerp(base, Colors.black, 0.45)!;
-    // As cores de cartão são escuras e sóbrias: texto sempre em marfim.
-    const texto = PaletaLastro.marfim;
-    final suave = PaletaLastro.marfim.withValues(alpha: 0.78);
+    final ocultar = ref.watch(ajustesProvider.select((a) => a.ocultarValores));
+    final ciclo = resumo.ciclo;
+    final status = switch (resumo.faturaAtual?.status) {
+      StatusFatura.fechada => 'fechada',
+      StatusFatura.paga => 'paga',
+      _ => 'aberta',
+    };
+    final pequeno = tema.textTheme.bodySmall!.copyWith(color: _apoio, fontSize: 12.5);
+    final destaque = pequeno.copyWith(color: _texto, fontWeight: FontWeight.w600);
 
     return Opacity(
       opacity: resumo.cartao.ativo ? 1 : 0.6,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: base.withValues(alpha: 0.28),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(24),
-          clipBehavior: Clip.antiAlias,
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [base, escuro],
+      child: Material(
+        color: Color(resumo.cartao.cor),
+        borderRadius: BorderRadius.circular(22),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Stack(
+            children: [
+              // Círculo decorativo, bem sutil, no canto inferior direito.
+              Positioned(
+                right: -70,
+                bottom: -120,
+                child: Container(
+                  width: 260,
+                  height: 260,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: PaletaLastro.ouro.withValues(alpha: 0.10),
+                  ),
+                ),
               ),
-            ),
-            child: InkWell(
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.all(20),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.credit_card_rounded, color: texto),
-                        const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             resumo.cartao.nome,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: tema.textTheme.titleMedium?.copyWith(
-                              color: texto,
-                              fontWeight: FontWeight.w700,
+                              color: _texto,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                         if (!resumo.cartao.ativo)
-                          Text('inativo', style: TextStyle(color: suave)),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 10),
+                            child: Text('inativo', style: pequeno),
+                          ),
+                        const _ChipDourado(),
                       ],
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 26),
                     Text(
-                      'Fatura atual',
-                      style: TextStyle(color: suave, fontSize: 12),
+                      'Fatura de ${FormatoData.mes(ciclo.competencia.primeiroDia)} · $status',
+                      style: pequeno,
                     ),
                     const SizedBox(height: 2),
                     ValorMonetario(
                       resumo.totalFaturaAtual,
-                      estilo: tema.textTheme.headlineMedium?.copyWith(
-                        color: texto,
-                        fontWeight: FontWeight.w700,
+                      estilo: const TextStyle(
+                        color: _texto,
+                        fontSize: 28,
+                        letterSpacing: -0.5,
                       ),
+                      corMoeda: _apoio,
                     ),
-                    const SizedBox(height: 2),
                     Text(
-                      'Vence em ${FormatoData.dia(resumo.ciclo.dataVencimento)}',
-                      style: TextStyle(color: suave, fontSize: 12),
+                      'Usado ${Moeda.formatar(resumo.usado, ocultar: ocultar)} de '
+                      '${Moeda.formatar(resumo.cartao.limite, ocultar: ocultar)}',
+                      style: pequeno.copyWith(fontSize: 11.5),
                     ),
-                    const SizedBox(height: 16),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: resumo.percentualUsado,
-                        minHeight: 6,
-                        backgroundColor: PaletaLastro.marfim.withValues(alpha: 0.22),
-                        color: resumo.percentualUsado > 0.9
-                            ? CoresLastro.escuro.negativo
-                            : PaletaLastro.marfim,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
+                    const SizedBox(height: 22),
+                    // Fecha/vence à esquerda, disponível à direita; quebra em
+                    // duas linhas se não couber (telas estreitas, fonte grande).
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 12,
+                      runSpacing: 4,
                       children: [
-                        Expanded(child: _Duplo('Usado', resumo.usado, suave)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _Duplo(
-                            'Disponível',
-                            resumo.disponivel,
-                            suave,
-                            alinhaDireita: true,
+                        Text.rich(TextSpan(style: pequeno, children: [
+                          const TextSpan(text: 'Fecha '),
+                          TextSpan(text: FormatoData.diaMes(ciclo.dataFechamento), style: destaque),
+                          const TextSpan(text: ' · vence '),
+                          TextSpan(text: FormatoData.diaMes(ciclo.dataVencimento), style: destaque),
+                        ])),
+                        Text.rich(TextSpan(style: pequeno, children: [
+                          const TextSpan(text: 'Disponível '),
+                          TextSpan(
+                            text: Moeda.formatar(resumo.disponivel, ocultar: ocultar),
+                            style: destaque.copyWith(
+                              color: resumo.disponivel < 0 ? CoresLastro.escuro.negativo : _texto,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
                           ),
-                        ),
+                        ])),
                       ],
                     ),
                   ],
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -126,34 +141,24 @@ class CartaoVisual extends StatelessWidget {
   }
 }
 
-class _Duplo extends StatelessWidget {
-  const _Duplo(this.rotulo, this.valor, this.cor, {this.alinhaDireita = false});
-  final String rotulo;
-  final int valor;
-  final Color cor;
-  final bool alinhaDireita;
+/// Chip retangular dourado (com a faixa inferior um pouco mais escura).
+class _ChipDourado extends StatelessWidget {
+  const _ChipDourado();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: alinhaDireita
-          ? CrossAxisAlignment.end
-          : CrossAxisAlignment.start,
-      children: [
-        Text(rotulo, style: TextStyle(color: cor, fontSize: 11)),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: alinhaDireita ? Alignment.centerRight : Alignment.centerLeft,
-          child: ValorMonetario(
-            valor,
-            estilo: const TextStyle(
-              color: PaletaLastro.marfim,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+    return Container(
+      width: 38,
+      height: 28,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(6),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [0.64, 0.64],
+          colors: [PaletaLastro.ouro, Color(0xFFC2953F)],
         ),
-      ],
+      ),
     );
   }
 }

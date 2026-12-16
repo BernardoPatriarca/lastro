@@ -22,9 +22,9 @@ class CartoesPage extends ConsumerWidget {
       appBar: TituloTela.appBar(
         'Cartões',
         actions: [
-          IconButton(
+          AcaoTitulo(
             tooltip: 'Novo cartão',
-            icon: const Icon(Icons.add_card_rounded),
+            icone: Icons.add_rounded,
             onPressed: () => context.push(Rotas.novoCartao),
           ),
         ],
@@ -43,7 +43,7 @@ class CartoesPage extends ConsumerWidget {
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                   itemCount: resumos.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 16),
+                  separatorBuilder: (_, _) => const SizedBox(height: 14),
                   itemBuilder: (context, i) {
                     final r = resumos[i];
                     return CartaoVisual(

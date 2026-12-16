@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../domain/enums.dart';
 import 'theme/cores_lastro.dart';
 
 /// Ícones disponíveis para categorias (a chave é gravada no banco).
@@ -63,3 +64,25 @@ List<int> opcoesDeCor(List<int> paleta, int atual) =>
 
 /// Alias de [iconeDe] para uso fora de widgets.
 IconData iconeDeChave(String? chave) => iconeDe(chave);
+
+/// Ícone de cada tipo de investimento (carteira e detalhe).
+IconData iconeInvestimento(TipoInvestimento tipo) => switch (tipo) {
+      TipoInvestimento.reserva => Icons.savings_outlined,
+      TipoInvestimento.cdb => Icons.account_balance_outlined,
+      TipoInvestimento.tesouro => Icons.shield_outlined,
+      TipoInvestimento.acoes => Icons.show_chart_rounded,
+      TipoInvestimento.fiis => Icons.apartment_outlined,
+      TipoInvestimento.cripto => Icons.currency_bitcoin_rounded,
+      TipoInvestimento.outro => Icons.category_outlined,
+    };
+
+/// Cor do ícone de cada tipo, tirada da paleta das categorias.
+Color corInvestimento(TipoInvestimento tipo) => PaletaLastro.categorias[switch (tipo) {
+      TipoInvestimento.reserva => 0, // ouro
+      TipoInvestimento.cdb => 3, // terracota
+      TipoInvestimento.tesouro => 1, // sálvia
+      TipoInvestimento.acoes => 2, // azul-névoa
+      TipoInvestimento.fiis => 6, // petróleo claro
+      TipoInvestimento.cripto => 4, // lilás
+      TipoInvestimento.outro => 8, // ardósia
+    }];

@@ -125,3 +125,34 @@ Mesma ordem de cards de antes (seletor de mês, crédito seguro, alertas, saldo 
 **Conferir no celular**: digitar valores grandes (ex.: 1.234.567,89) e ver o "R$" acompanhar; transferência com nomes de conta compridos lado a lado.
 
 > Obs.: no emulador, para testar, salvei uma compra fictícia de R$ 450 no "Cartão Demo" (só nos dados fictícios do emulador, nada no seu celular).
+
+---
+
+## Etapa 6 — Cartões e investimentos
+
+**Feito — Cartões**
+- **`CartaoVisual`** reescrito: chapado na cor do cartão (sem degradê nem sombra colorida), raio 22, círculo grande em ouro 10% no canto inferior direito, chip retangular dourado (com a faixa inferior mais escura), "Fatura de dezembro · aberta", valor 28/700 com "R$" menor, rodapé "Fecha 13/12 · vence 20/12" e "Disponível R$ X" (quebra em duas linhas se não couber).
+  - Mantive uma linha pequena "Usado R$ X de R$ limite" embaixo do valor: a especificação (4.5) pede limite, usado e disponível na lista, e a barra de progresso saiu (o mockup não tem barra).
+  - "Usado" e "Disponível" respeitam "ocultar valores".
+- Lista de cartões: "+" como ação quadrada do título.
+- **Detalhe do cartão**:
+  - título em Fraunces;
+  - o navegador ‹ fatura › e a faixa "Comprometido nas próximas faturas" viraram **uma faixa só de chips roláveis**, da fatura mais antiga até a última futura: "Nov · paga / R$ 1.640,12", "Dez · aberta", "Jan/27"… A selecionada fica em ouro suave e a faixa rola sozinha até ela. As futuras mostram só o mês (e o ano, quando não é o ano corrente).
+  - Card da fatura selecionada com chip de status, total 26/700 e as datas de fechamento, vencimento e pagamento.
+  - Lançamentos da fatura num card com divisores; botão **"Pagar fatura" cheio embaixo da lista**. As regras para habilitar continuam as mesmas: desabilitado sem fatura ou sem valor, e escondido se já foi paga.
+  - O toque no título para "voltar à fatura atual" saiu junto com o navegador; agora basta tocar no chip da fatura atual.
+
+**Feito — Investimentos**
+- Novo `core/widgets/bloco_destaque.dart` (`BlocoDestaque` + `CirculosDecorativos`): o mesmo bloco grafite do crédito seguro, agora reaproveitado. O card do Início passou a usar os círculos dele, e o visual ficou igual.
+- **Patrimônio** no bloco grafite: "Patrimônio investido", valor 36 com "R$" menor e "**+ R$ 1.500,00** aportados em dezembro" em verde. É o aporte líquido do mês, aportes − resgates, calculado só para exibição a partir dos movimentos que já existem. Se o líquido for negativo, aparece "− R$ X resgatados em…" em coral; se não houver nada, "Nenhum aporte em dezembro". O gráfico de evolução virou uma linha ouro de 2,5 px com área a 12% de opacidade, rótulos em apoio e tooltip marfim.
+- **Carteira** num card só: os investimentos ficam ordenados por tipo, cada um com o ícone do tipo na cor da paleta das categorias (novos `iconeInvestimento` / `corInvestimento` em `core/icones.dart`), nome, "Tipo · N% do patrimônio" e o saldo à direita.
+  - Diferença: saíram os subtotais por tipo (o mockup tem uma lista única). Se quiser os subtotais de volta, dá para colocar um cabeçalho por tipo dentro do card.
+- **Metas** num card com "Nova meta" em texto ouro. Cada meta mostra o chip "No ritmo"/"Atrasada"/"Atingida", "R$ X de R$ Y · N%", a barra ouro de 8 px e "Faltam R$ X por mês até dd/MM/aaaa (N meses)".
+  - Correção de passagem: os valores das metas não respeitavam "ocultar valores"; agora respeitam.
+- **Detalhe do investimento**: título em Fraunces, ícone do tipo, saldo 32/700, histórico num card com ícones coloridos (aporte verde, resgate coral, atualização ouro). Aporte, Resgate e Atualizar saldo continuam iguais.
+
+**Testes ajustados**: em `cartao_fluxo_test`, "Fatura de" agora aparece duas vezes (no cartão e no resumo), então o teste passou de `findsOneWidget` para `findsWidgets`.
+
+**Resultado**: `flutter analyze` sem problemas; `flutter test` 317 passando. O `telas_estreitas_test` pegou um estouro no detalhe do investimento, já corrigido. Capturas: `capturas/etapa6-escuro.png`, `etapa6-claro.png`.
+
+**Conferir no celular**: cartões com cores claras escolhidas no cadastro (o texto é sempre marfim; as cores da paleta são todas escuras); a faixa de faturas com muitas faturas futuras.

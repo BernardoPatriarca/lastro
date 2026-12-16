@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/icones.dart';
+import '../../core/theme/cores_lastro.dart';
+import '../../core/theme/tema.dart';
+import '../../core/widgets/lista_em_card.dart';
+import '../categorias/seletor_categoria.dart';
 
 import '../../core/formatadores/data.dart';
 import '../../core/router/app_router.dart';
@@ -61,7 +66,9 @@ class InvestimentoDetalhePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(inv.nome),
+        centerTitle: true,
+        title: Text(inv.nome,
+            style: TemaLastro.estiloTitulo(tema.colorScheme.onSurface, tamanho: 24)),
         actions: [
           IconButton(
             tooltip: 'Editar',
@@ -79,12 +86,24 @@ class InvestimentoDetalhePage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(inv.tipo.rotulo,
-                      style: tema.textTheme.labelLarge
-                          ?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
-                  const SizedBox(height: 4),
-                  ValorMonetario(saldo,
-                      estilo: tema.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800)),
+                  Row(
+                    children: [
+                      IconeCategoria(
+                        icone: iconeInvestimento(inv.tipo),
+                        cor: corInvestimento(inv.tipo),
+                        tamanho: 32,
+                      ),
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(inv.tipo.rotulo,
+                            overflow: TextOverflow.ellipsis,
+                            style: tema.textTheme.bodyMedium
+                                ?.copyWith(color: context.coresLastro.textoApoio)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ValorMonetario(saldo, estilo: const TextStyle(fontSize: 32, letterSpacing: -0.5)),
                 ],
               ),
             ),
@@ -101,11 +120,6 @@ class InvestimentoDetalhePage extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 4),
-            child: Text('Histórico',
-                style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-          ),
           if (movs.isEmpty)
             const SizedBox(
               height: 240,
@@ -116,7 +130,15 @@ class InvestimentoDetalhePage extends ConsumerWidget {
               ),
             )
           else
-            for (final m in movs) _LinhaMovimento(movimento: m),
+            Card(
+              child: Column(
+                children: [
+                  const CabecalhoCard('Histórico'),
+                  ...comDivisores([for (final m in movs) _LinhaMovimento(movimento: m)]),
+                  const SizedBox(height: 4),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -133,11 +155,11 @@ class _LinhaMovimento extends ConsumerWidget {
     final m = movimento;
     final (titulo, icone, cor, sinal) = switch (m.tipo) {
       TipoMovimentoInvestimento.aporte =>
-        ('Aporte', Icons.south_west_rounded, tema.colorScheme.secondary, 1),
+        ('Aporte', Icons.south_west_rounded, context.coresLastro.positivo, 1),
       TipoMovimentoInvestimento.resgate =>
-        ('Resgate', Icons.north_east_rounded, tema.colorScheme.error, -1),
+        ('Resgate', Icons.north_east_rounded, context.coresLastro.negativo, -1),
       TipoMovimentoInvestimento.atualizacaoSaldo =>
-        ('Saldo atualizado para', Icons.published_with_changes_rounded, tema.colorScheme.tertiary, 0),
+        ('Saldo atualizado para', Icons.published_with_changes_rounded, context.coresLastro.ouro, 0),
     };
     return Dismissible(
       key: ValueKey('m${m.id}'),
@@ -171,22 +193,14 @@ class _LinhaMovimento extends ConsumerWidget {
         return true;
       },
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-        leading: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: cor.withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(13),
-          ),
-          child: Icon(icone, color: cor, size: 20),
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        leading: IconeCategoria(icone: icone, cor: cor),
         title: Text(titulo),
         subtitle: Text(FormatoData.dia(m.data)),
         trailing: ValorMonetario(
           m.valor,
           mostrarMais: sinal != 0,
-          estilo: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          estilo: const TextStyle(fontSize: 14),
         ),
       ),
     );
