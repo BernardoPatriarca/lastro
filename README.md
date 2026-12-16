@@ -4,6 +4,10 @@ Offline personal finance app for Android that tracks income, spending, investmen
 
 <img src="docs/screenshots/01-home.png" alt="Home screen with the safe-to-spend-on-credit card, monthly totals and alerts" width="300">
 
+## Download
+
+[Latest APK](https://github.com/BernardoPatriarca/lastro/releases/latest/download/lastro.apk) (Android 7.0+). All versions: [Releases](https://github.com/BernardoPatriarca/lastro/releases).
+
 ## Features
 
 - Accounts, transactions, transfers and balance adjustments, with a quick entry form.
