@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Estado vazio amigável, usado por toda tela sem dados.
+import '../theme/cores_lastro.dart';
+
+/// Estado vazio amigável, usado por toda tela sem dados: ícone de traço num
+/// círculo neutro, título curto, texto de apoio e, se houver, uma ação.
 class EstadoVazio extends StatelessWidget {
   const EstadoVazio({
     super.key,
@@ -22,48 +25,59 @@ class EstadoVazio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final cores = context.coresLastro;
     return Center(
       child: SingleChildScrollView(
         child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: tema.colorScheme.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icone, size: 32, color: tema.colorScheme.onPrimaryContainer),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              titulo,
-              textAlign: TextAlign.center,
-              style: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            if (mensagem != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                mensagem!,
-                textAlign: TextAlign.center,
-                style: tema.textTheme.bodyMedium?.copyWith(
-                  color: tema.colorScheme.onSurfaceVariant,
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: cores.superficieElevada,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: cores.borda),
                 ),
+                child: Icon(icone, size: 30, color: cores.textoApoio),
               ),
-            ],
-            if (acao != null) ...[
               const SizedBox(height: 20),
-              FilledButton.tonal(
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: onAcao,
-                child: Text(acao!),
+              Text(
+                titulo,
+                textAlign: TextAlign.center,
+                style: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
+              if (mensagem != null) ...[
+                const SizedBox(height: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 320),
+                  child: Text(
+                    mensagem!,
+                    textAlign: TextAlign.center,
+                    style: tema.textTheme.bodyMedium?.copyWith(
+                      color: cores.textoApoio,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+              if (acao != null) ...[
+                const SizedBox(height: 22),
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    backgroundColor: tema.colorScheme.primaryContainer,
+                    foregroundColor: tema.colorScheme.onPrimaryContainer,
+                  ),
+                  onPressed: onAcao,
+                  child: Text(acao!),
+                ),
+              ],
             ],
-          ],
-        ),
+          ),
         ),
       ),
     );

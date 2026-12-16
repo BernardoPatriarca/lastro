@@ -57,7 +57,7 @@ void main() {
     expect(find.text('Aluguel'), findsOneWidget);
 
     // um toque em "Pagar"
-    await tester.tap(find.widgetWithText(FilledButton, 'Pagar'));
+    await tester.tap(find.widgetWithText(TextButton, 'Pagar'));
     await tester.pumpAndSettle();
     expect(c.read(saldoTotalProvider), 100000 - 25000);
     expect(find.text('Pendentes'), findsNothing);

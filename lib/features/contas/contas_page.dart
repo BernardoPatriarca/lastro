@@ -59,6 +59,7 @@ class ContasPage extends ConsumerWidget {
                       ValorMonetario(
                         total,
                         colorirPorSinal: total < 0,
+                        negativoEmCoral: true,
                         estilo: tema.textTheme.headlineMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
@@ -140,6 +141,7 @@ class _CartaoConta extends ConsumerWidget {
                       child: ValorMonetario(
                         saldo,
                         colorirPorSinal: saldo < 0,
+                        negativoEmCoral: true,
                         estilo: tema.textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),

@@ -44,6 +44,7 @@ class CardSaldoContas extends ConsumerWidget {
                     ValorMonetario(
                       saldo,
                       colorirPorSinal: saldo < 0,
+                      negativoEmCoral: true,
                       estilo: tema.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ],

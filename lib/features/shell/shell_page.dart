@@ -45,40 +45,50 @@ class _ShellPageState extends ConsumerState<ShellPage> {
               onPressed: () => context.push(Rotas.novoLancamento),
               child: const Icon(Icons.add_rounded, size: 28),
             ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (indice) => navigationShell.goBranch(
-          indice,
-          // Tocar na aba atual volta para a raiz dela.
-          initialLocation: indice == navigationShell.currentIndex,
+      // Barra no fundo de card, separada do conteúdo por uma borda de 1 px.
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
         ),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Início',
+        child: NavigationBar(
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: (indice) => navigationShell.goBranch(
+            indice,
+            // Tocar na aba atual volta para a raiz dela.
+            initialLocation: indice == navigationShell.currentIndex,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long_rounded),
-            label: 'Lançamentos',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.credit_card_outlined),
-            selectedIcon: Icon(Icons.credit_card_rounded),
-            label: 'Cartões',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.trending_up_outlined),
-            selectedIcon: Icon(Icons.trending_up_rounded),
-            label: 'Investimentos',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_rounded),
-            selectedIcon: Icon(Icons.menu_open_rounded),
-            label: 'Mais',
-          ),
-        ],
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: 'Início',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long_rounded),
+              label: 'Lançamentos',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.credit_card_outlined),
+              selectedIcon: Icon(Icons.credit_card_rounded),
+              label: 'Cartões',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.trending_up_outlined),
+              selectedIcon: Icon(Icons.trending_up_rounded),
+              label: 'Investimentos',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.menu_rounded),
+              selectedIcon: Icon(Icons.menu_open_rounded),
+              label: 'Mais',
+            ),
+          ],
+        ),
       ),
     );
   }

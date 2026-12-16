@@ -15,7 +15,7 @@ import '../../domain/fatura.dart';
 import '../lancamentos/lancamento_acoes.dart';
 import 'cartao_visual.dart';
 import 'pagar_fatura.dart';
-import '../../core/theme/cores_lastro.dart';
+import '../../core/widgets/chip_status.dart';
 
 /// Detalhe do cartão: fatura atual (e navegação para as futuras/passadas),
 /// lançamentos e parcelas, datas e botão "Pagar fatura".
@@ -258,30 +258,14 @@ class _ChipStatus extends StatelessWidget {
   final StatusFatura status;
 
   @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    final cores = context.coresLastro;
-    final (texto, cor, icone) = switch (status) {
-      StatusFatura.aberta => ('Aberta', tema.colorScheme.primary, Icons.lock_open_rounded),
-      StatusFatura.fechada => ('Fechada', cores.alerta, Icons.lock_rounded),
-      StatusFatura.paga => ('Paga', cores.positivo, Icons.check_circle_rounded),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: cor.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icone, size: 14, color: cor),
-          const SizedBox(width: 5),
-          Text(texto, style: TextStyle(color: cor, fontWeight: FontWeight.w600, fontSize: 12)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => switch (status) {
+        StatusFatura.aberta =>
+          const ChipStatus('Aberta', tom: TomStatus.ouro, icone: Icons.lock_open_rounded),
+        StatusFatura.fechada =>
+          const ChipStatus('Fechada', tom: TomStatus.alerta, icone: Icons.lock_rounded),
+        StatusFatura.paga =>
+          const ChipStatus('Paga', tom: TomStatus.positivo, icone: Icons.check_circle_rounded),
+      };
 }
 
 class _ResumoFatura extends StatelessWidget {

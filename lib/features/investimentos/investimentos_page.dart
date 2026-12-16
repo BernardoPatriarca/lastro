@@ -16,6 +16,7 @@ import '../../domain/competencia.dart';
 import '../../domain/enums.dart';
 import '../../domain/investimentos.dart';
 import '../../core/widgets/titulo_tela.dart';
+import '../../core/widgets/chip_status.dart';
 
 /// Investimentos (V2): patrimônio e evolução mensal, lista por tipo e metas.
 class InvestimentosPage extends ConsumerWidget {
@@ -264,11 +265,13 @@ class _CartaoMeta extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final cores = context.coresLastro;
-    final (rotulo, cor, icone) = switch (progresso.situacao) {
-      SituacaoMeta.atingida => ('Atingida', cores.positivo, Icons.emoji_events_rounded),
-      SituacaoMeta.noRitmo => ('No ritmo', cores.positivo, Icons.trending_up_rounded),
-      SituacaoMeta.atrasada => ('Atrasada', cores.alerta, Icons.schedule_rounded),
+    final (rotulo, tom, icone) = switch (progresso.situacao) {
+      SituacaoMeta.atingida => ('Atingida', TomStatus.positivo, Icons.emoji_events_rounded),
+      SituacaoMeta.noRitmo => ('No ritmo', TomStatus.positivo, Icons.trending_up_rounded),
+      SituacaoMeta.atrasada => ('Atrasada', TomStatus.alerta, Icons.schedule_rounded),
     };
+    // A barra da meta é sempre ouro (o que é "seu"); o status vai no chip.
+    final cor = cores.ouro;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
@@ -286,22 +289,7 @@ class _CartaoMeta extends StatelessWidget {
                       child: Text(meta.nome,
                           style: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: cor.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(icone, size: 14, color: cor),
-                          const SizedBox(width: 4),
-                          Text(rotulo,
-                              style: TextStyle(color: cor, fontWeight: FontWeight.w600, fontSize: 12)),
-                        ],
-                      ),
-                    ),
+                    ChipStatus(rotulo, tom: tom, icone: icone),
                   ],
                 ),
                 const SizedBox(height: 12),

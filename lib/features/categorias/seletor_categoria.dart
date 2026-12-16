@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/icones.dart';
+import '../../core/theme/cores_lastro.dart';
 import '../../data/banco.dart';
 import '../../data/derivados.dart';
 import '../../data/providers.dart';
@@ -25,27 +26,32 @@ List<Categoria> categoriasOrdenadasPorUso(
 /// Cor da categoria como [Color].
 Color corDa(Categoria? c, Color padrao) => c == null ? padrao : Color(c.cor);
 
-/// Círculo colorido com o ícone da categoria.
+/// Ícone da categoria num quadradinho neutro (`superficieElevada`, raio 13
+/// em 40 px), com a cor da categoria só no traço do ícone.
 class IconeCategoria extends StatelessWidget {
-  const IconeCategoria({super.key, this.categoria, this.tamanho = 44, this.icone});
+  const IconeCategoria({super.key, this.categoria, this.tamanho = 40, this.icone, this.cor});
   final Categoria? categoria;
   final double tamanho;
   final IconData? icone;
 
+  /// Cor do ícone quando não há categoria (padrão: texto de apoio).
+  final Color? cor;
+
   @override
   Widget build(BuildContext context) {
-    final cor = corDa(categoria, Theme.of(context).colorScheme.outline);
+    final cores = context.coresLastro;
+    final corIcone = categoria != null ? Color(categoria!.cor) : (cor ?? cores.textoApoio);
     return Container(
       width: tamanho,
       height: tamanho,
       decoration: BoxDecoration(
-        color: cor.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(tamanho * 0.34),
+        color: cores.superficieElevada,
+        borderRadius: BorderRadius.circular(tamanho * 0.325),
       ),
       child: Icon(
         icone ?? iconeDe(categoria?.icone),
         size: tamanho * 0.5,
-        color: cor,
+        color: corIcone,
       ),
     );
   }

@@ -107,7 +107,12 @@ class _LancamentosPageState extends ConsumerState<LancamentosPage> {
       ),
       body: CustomScrollView(
         slivers: [
-          const SliverToBoxAdapter(child: SeletorMes()),
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: SeletorMes(),
+            ),
+          ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),

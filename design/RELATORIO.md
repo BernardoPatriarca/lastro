@@ -54,3 +54,23 @@ Ambiente de conferência: emulador Android `lastro_test` (1080×2400). Os dados 
 Obs.: as capturas do emulador saem uns 7% mais escuras que as cores reais (fundo claro `#F6F3EC` aparece `#E4E1DA`, card branco aparece `#ECECEC`); é o emulador, não o app.
 
 **Conferir no celular**: ao atualizar, as categorias padrão trocam de cor e as que você personalizou ficam iguais; formulários de categoria e cartão com as paletas novas.
+
+---
+
+## Etapa 3 — Componentes compartilhados e navegação
+
+**Feito**
+- **`ValorMonetario`** (`core/widgets/valor_monetario.dart`): sinal antes do "R$" (`− R$ 1.050,00`, `+ R$ 6.420,00`), "R$" menor e em `textoApoio`, número em Inter 700 tabular. Gasto na cor normal com "−"; ganho em `positivo` com "+"; coral só com o novo parâmetro `negativoEmCoral` (usado no card do crédito seguro e nos saldos de conta/total abaixo de zero). "Ocultar valores" continua `R$ •••`.
+  - Ajuste meu: o "R$" fica em ≈55% só nos valores grandes (≥ 24); nos médios 70% e nas linhas de lista 85% na cor do número — em 55% ele ficava ilegível nas listas (nos mockups ele também quase não encolhe nas linhas).
+- **`SeletorMes`**: barra no fundo de card, raio 14 (borda no claro), setas em botões de 32 px, mês centralizado. Toque no nome continua voltando ao mês atual.
+- **`EstadoVazio`**: ícone de traço em círculo `superficieElevada` com borda, título, texto de apoio, `FilledButton.tonal` em ouro suave.
+- **`IconeCategoria`** (40 px, quadradinho `superficieElevada`, raio 13, cor da categoria só no ícone) e **ícones das categorias trocados para as versões de traço** (`_outlined`) — as chaves gravadas no banco não mudaram.
+- **`LinhaConta`**: título 14/600, subtítulo 12 em `textoApoio`, ação ("Pagar", "Confirmar") como texto em ouro (`LinkOuro`), não mais botão cheio.
+- Novos: `core/widgets/chip_status.dart` (`ChipStatus` com tons positivo/negativo/alerta/ouro/neutro, raio 8 — já usado no status da fatura e no "No ritmo/Atrasada" das metas) e `core/widgets/lista_em_card.dart` (`comDivisores` para o divisor de 1 px entre itens do mesmo card, `CabecalhoCard` 15/600 e `LinkOuro`). Eles são aplicados tela a tela nas etapas 4–7.
+- **Shell**: `NavigationBar` no fundo de card com borda superior de 1 px, indicador `primaryContainer`, ícone ativo `primary`, rótulos 11/600 (via tema). FAB `primary`, raio 18, ícone 28. Destinos e comportamento iguais.
+
+**Testes ajustados**: `credito_estouro_test` procura `− R$ 100,00` (sinal tipográfico); `compromisso_fluxo_test` toca em "Pagar" como `TextButton`.
+
+**Resultado**: `flutter analyze` sem problemas; `flutter test` 316 passando. Capturas: `capturas/etapa3-inicio-claro.png`, `etapa3-abas-claro.png`.
+
+**Conferir no celular**: leitura dos valores (sinal, "R$" menor) nos dois temas; "Pagar" em texto ouro nos Pendentes.

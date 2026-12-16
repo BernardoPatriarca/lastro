@@ -219,6 +219,7 @@ class _DetalhesCredito extends StatelessWidget {
           ValorMonetario(
             valor,
             colorirPorSinal: forte,
+            negativoEmCoral: true,
             estilo: forte
                 ? tema.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,

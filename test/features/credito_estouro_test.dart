@@ -121,7 +121,7 @@ void main() {
     await tester.tap(find.text('Salvar'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('-R\$ 100,00'), findsWidgets);
+    expect(find.textContaining('− R\$ 100,00'), findsWidgets);
     expect(find.textContaining('já passou do que tem em conta'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());

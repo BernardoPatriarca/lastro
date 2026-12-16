@@ -3,39 +3,40 @@ import 'package:flutter/material.dart';
 import 'theme/cores_lastro.dart';
 
 /// Ícones disponíveis para categorias (a chave é gravada no banco).
+/// Ícones de traço, do mesmo peso (identidade "ouro e grafite").
 const Map<String, IconData> iconesCategoria = {
-  'home': Icons.home_rounded,
-  'restaurant': Icons.restaurant_rounded,
-  'cart': Icons.shopping_cart_rounded,
-  'delivery': Icons.delivery_dining_rounded,
-  'car': Icons.directions_car_rounded,
-  'fuel': Icons.local_gas_station_rounded,
-  'wrench': Icons.build_rounded,
-  'health': Icons.favorite_rounded,
-  'leisure': Icons.sports_esports_rounded,
-  'subscriptions': Icons.subscriptions_rounded,
-  'school': Icons.school_rounded,
-  'shopping': Icons.shopping_bag_rounded,
-  'bills': Icons.receipt_long_rounded,
-  'bolt': Icons.bolt_rounded,
-  'water': Icons.water_drop_rounded,
-  'wifi': Icons.wifi_rounded,
-  'phone': Icons.smartphone_rounded,
-  'salary': Icons.payments_rounded,
-  'extra': Icons.add_card_rounded,
-  'investments': Icons.trending_up_rounded,
-  'pets': Icons.pets_rounded,
-  'travel': Icons.flight_rounded,
-  'gift': Icons.card_giftcard_rounded,
-  'coffee': Icons.local_cafe_rounded,
-  'fitness': Icons.fitness_center_rounded,
-  'child': Icons.child_care_rounded,
-  'tax': Icons.account_balance_rounded,
-  'category': Icons.category_rounded,
+  'home': Icons.home_outlined,
+  'restaurant': Icons.restaurant_outlined,
+  'cart': Icons.shopping_cart_outlined,
+  'delivery': Icons.delivery_dining_outlined,
+  'car': Icons.directions_car_outlined,
+  'fuel': Icons.local_gas_station_outlined,
+  'wrench': Icons.build_outlined,
+  'health': Icons.favorite_border,
+  'leisure': Icons.sports_esports_outlined,
+  'subscriptions': Icons.subscriptions_outlined,
+  'school': Icons.school_outlined,
+  'shopping': Icons.shopping_bag_outlined,
+  'bills': Icons.receipt_long_outlined,
+  'bolt': Icons.bolt_outlined,
+  'water': Icons.water_drop_outlined,
+  'wifi': Icons.wifi_outlined,
+  'phone': Icons.smartphone_outlined,
+  'salary': Icons.payments_outlined,
+  'extra': Icons.add_card_outlined,
+  'investments': Icons.trending_up_outlined,
+  'pets': Icons.pets_outlined,
+  'travel': Icons.flight_outlined,
+  'gift': Icons.card_giftcard_outlined,
+  'coffee': Icons.local_cafe_outlined,
+  'fitness': Icons.fitness_center_outlined,
+  'child': Icons.child_care_outlined,
+  'tax': Icons.account_balance_outlined,
+  'category': Icons.category_outlined,
 };
 
 IconData iconeDe(String? chave) =>
-    iconesCategoria[chave] ?? Icons.category_rounded;
+    iconesCategoria[chave] ?? Icons.category_outlined;
 
 /// Cores oferecidas ao criar/editar categorias: a paleta de categorias da
 /// marca, na ordem fixa (a mesma dos gráficos).

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/cores_lastro.dart';
+import '../../core/widgets/lista_em_card.dart';
+
 /// Linha de "conta" (pendente, conta do mês): ícone, título/subtítulo e, à
-/// direita, o valor com um botão de ação embaixo. Não usa `ListTile` porque o
+/// direita, o valor com a ação (texto em ouro) embaixo. Não usa `ListTile` porque o
 /// trailing largo estourava em telas estreitas ou com fonte grande.
 class LinhaConta extends StatelessWidget {
   const LinhaConta({
@@ -30,10 +33,11 @@ class LinhaConta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final cores = context.coresLastro;
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -47,10 +51,11 @@ class LinhaConta extends StatelessWidget {
                     titulo,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tema.textTheme.bodyLarge?.copyWith(
+                    style: tema.textTheme.bodyMedium?.copyWith(
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       decoration: riscado ? TextDecoration.lineThrough : null,
-                      decorationColor: tema.colorScheme.onSurfaceVariant,
+                      decorationColor: cores.textoApoio,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -59,7 +64,8 @@ class LinhaConta extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: tema.textTheme.bodySmall?.copyWith(
-                      color: corSubtitulo ?? tema.colorScheme.onSurfaceVariant,
+                      fontSize: 12,
+                      color: corSubtitulo ?? cores.textoApoio,
                     ),
                   ),
                 ],
@@ -77,18 +83,8 @@ class LinhaConta extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: valor,
                   ),
-                  if (acao != null) ...[
-                    const SizedBox(height: 6),
-                    FilledButton.tonal(
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 34),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        textStyle: tema.textTheme.labelLarge,
-                      ),
-                      onPressed: onAcao,
-                      child: Text(acao!),
-                    ),
-                  ],
+                  // Ação ("Pagar", "Confirmar") como texto em ouro, não botão cheio.
+                  if (acao != null) LinkOuro(acao!, onPressed: onAcao),
                 ],
               ),
             ),
