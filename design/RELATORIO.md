@@ -181,3 +181,41 @@ Mesma ordem de cards de antes (seletor de mês, crédito seguro, alertas, saldo 
 **Resultado**: `flutter analyze` sem problemas; `flutter test` 317 passando (inclui `telas_estreitas_test`). Capturas: `capturas/etapa7-escuro.png` (login, Mais, Compromissos, Relatórios, Contas e Configurações), `etapa7-claro-a.png` (login, Mais, Compromissos, Relatórios e Orçamento) e `etapa7-claro-b.png` (Contas, Categorias, Importar e Configurações).
 
 **Conferir no celular**: o botão de biometria no login (no emulador a biometria está desligada, então não aparece nas capturas).
+
+---
+
+## Etapa 8 — Fechamento
+
+**Feito**
+- **`CLAUDE.md`**: a seção 0 foi reescrita com a paleta ouro e grafite (marca, escuro, claro, semânticas, categorias e cartões), as fontes (Fraunces só em logo e títulos; Inter com números tabulares), os componentes compartilhados, os arquivos da marca e os comandos de ícone (`dart run flutter_launcher_icons`) e splash (`dart run flutter_native_splash:create`). Em "Decisões de implementação" entrou a **migração de cores das categorias (schema v4)**.
+- **`lastro-brand/LEIAME.md`**: o login agora usa o ícone SVG de 84 px (não mais o logo horizontal).
+- **`README.md`**: descrição visual, seção "Telas" com as capturas do redesign e o comando do ícone.
+- **Versão**: `1.1.0+4` no `pubspec.yaml`.
+- **APK**: `flutter build apk --release` gerou `build/app/outputs/flutter-apk/app-release.apk` (72,8 MB).
+  - Testei no emulador **instalando por cima** do app anterior (`adb install -r`): instalou, aceitou a mesma senha e manteve todos os dados (captura `capturas/etapa8-release.png`).
+  - O release continua assinado com a chave de debug desta máquina (como nos APKs anteriores), por isso instala por cima. Se um dia gerar o APK em outro computador, a assinatura muda e o Android recusa a atualização sem desinstalar. Antes disso, vale criar uma chave de release própria.
+
+**Resultado**: `flutter analyze` sem problemas; `flutter test` 317 passando.
+
+---
+
+## Resumo do redesign
+
+| Etapa | Commit | O quê |
+|---|---|---|
+| 1 | `71273a0` | Marca, ícone adaptativo/temático, splash, ícone de notificação, Fraunces |
+| 2 | `31b4b36` | Tema ouro e grafite, `TituloTela`, cores de categoria (migração v4) e de cartão |
+| 3 | `465228d` | `ValorMonetario`, `SeletorMes`, `EstadoVazio`, `ChipStatus`, listas em card, navegação |
+| 4 | `351f0d9` | Início (bloco grafite do crédito seguro, grade, anel de categorias) |
+| 5 | `c631e4e` | Lançamentos e lançamento rápido |
+| 6 | `f43a401` | Cartões e Investimentos |
+| 7 | `d12c921` | Login, Mais, Compromissos, Relatórios, Contas, Importação, Configurações |
+| 8 | (este) | Documentação, versão 1.1.0+4 e APK |
+
+**Fora do redesign, e por quê**
+- Teclado numérico próprio (com teclas em `superficieElevada`): o app usa o teclado do sistema, e trocar mudaria o comportamento.
+- Forma de pagamento como campo ao lado do cartão: continua em chips (um toque só; os testes de fluxo dependem deles).
+
+**Correções que apareceram no caminho** (todas visuais, nenhuma regra mudou)
+- O teste do crédito seguro dependia da data de hoje e já falhava antes do redesign.
+- Valores das metas, "Restante" dos compromissos e "Usado"/"Disponível" do cartão passaram a respeitar "ocultar valores".

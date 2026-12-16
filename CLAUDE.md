@@ -19,22 +19,23 @@ Idioma: interface, nomes de domínio, mensagens e comentários em **português d
 - **Package/applicationId:** `com.bernardopatriarca.lastro`
 - **Descrição:** App mobile de finanças pessoais, offline e de uso individual. Separa ganhos, gastos e investimentos, controla faturas e parcelas do cartão, importa extratos OFX/CSV e calcula em tempo real quanto ainda dá para gastar no crédito sem passar do saldo em conta.
 
-### Tema (Material 3; escuro como padrão, claro e automático disponíveis)
-- Primária `#0F766E` · Primária escura `#0A4F4A`
-- Secundária `#14B8A6` (claro) / `#5EEAD4` (escuro)
-- Alerta `#F59E0B` · Positivo `#16A34A` · Negativo `#DC2626`
-- Fundo escuro `#0B1215` · Fundo claro `#F6F8F8`
-- Fonte **Inter**, com números tabulares (`FontFeature.tabularFigures`) em todos os valores em R$ (use o widget `ValorMonetario`).
-- Cards arredondados, bastante respiro; o card **"Pode gastar no crédito"** fica sempre em destaque no Início.
-- Implementação: `lib/core/theme/` (`PaletaLastro`, `CoresLastro` como `ThemeExtension`, `TemaLastro`). No tema escuro, positivo/negativo/alerta usam tons um pouco mais claros que a paleta, só para manter contraste de texto; no claro o alerta usa âmbar escuro pelo mesmo motivo.
+### Tema "ouro e grafite" (Material 3; escuro como padrão, claro e automático disponíveis)
+- Marca: ouro `#D4AE63` (primária no escuro) · ouro escuro `#8C6A24` (primária no claro, legível sobre fundo claro) · ouro claro `#E8C988` · grafite `#141310` (fundo do ícone) · marfim `#F3EEE3`.
+- Escuro: fundo `#0E0D0B`, card `#171613`, elevada `#201E1A`, borda `#2C2A25`, texto `#F3EEE3`, apoio `#A39C8E`. Claro: fundo `#F6F3EC`, card `#FFFFFF`, elevada `#FBF9F4`, borda `#E6E0D3`, texto `#1A1712`, apoio `#6B6455`.
+- Positivo / negativo / alerta: `#6FCF97` / `#F08A7A` / `#F2994A` no escuro; `#1E8A55` / `#C8473A` / `#B8641A` no claro (sálvia, coral, laranja).
+- 12 cores de categoria (`PaletaLastro.categorias`: ouro, sálvia, azul-névoa, terracota, lilás, rosé, petróleo, oliva, ardósia, areia, cobre, cinza "Outros") e 7 cores de cartão, todas escuras e sóbrias (texto do cartão sempre marfim).
+- Fontes: **Fraunces 600** só no logo e nos títulos de tela (`TituloTela`, títulos de AppBar); **Inter** em todo o resto, com números tabulares em todos os valores em R$ (use o widget `ValorMonetario`: sinal "−"/"+" antes do "R$", "R$" menor).
+- Cards arredondados (raio 20), bastante respiro, divisores de 1 px entre itens do mesmo card; o card **"Pode gastar no crédito"** fica sempre em destaque no Início, no bloco grafite (`BlocoDestaque`, escuro nos dois temas).
+- Implementação: `lib/core/theme/` (`PaletaLastro`, `CoresLastro` como `ThemeExtension`, `TemaLastro` com ColorScheme explícito) e componentes em `lib/core/widgets/` (`TituloTela`/`AcaoTitulo`, `ValorMonetario`, `ChipStatus`, `lista_em_card.dart` com `comDivisores`/`CabecalhoCard`/`LinkOuro`, `BlocoDestaque`, `SeletorMes`, `EstadoVazio`). Tokens e mockups de referência em `design/`.
 
 ### Identidade visual (pasta `lastro-brand/`, ver `lastro-brand/LEIAME.md`)
-- Os originais ficam em `lastro-brand/` (pode continuar no repositório como fonte).
-- Ícone do app: `lastro-brand/android/app/src/main/res/` copiado por cima de `android/app/src/main/res/` (inclui ícone adaptativo e temático do Android 13+).
-- `lastro-brand/flutter/assets/branding/` → `assets/branding/`, declarado no `pubspec.yaml`.
-- Splash: `flutter_native_splash` (configuração no `pubspec.yaml`), usando `assets/branding/splash*.png`. Para regerar: `dart run flutter_native_splash:create`.
-- Logo SVG (`flutter_svg`) na tela de login: versão `claro`/`escuro` conforme o tema.
-- Inter embutida em `assets/fonts/` (4 pesos + licença OFL), para funcionar offline.
+- Os originais ficam em `lastro-brand/` (logo SVG, ícone e camadas do adaptativo, ícone de notificação, Fraunces) e em `design/` (mockups, tokens, relatório do redesign).
+- `assets/branding/`: logos, símbolo, `lastro-icone.svg`/`lastro-icone-claro.svg` (ícone de 84 px do login), ícone 1024 e camadas do adaptativo, imagens da splash; declarada no `pubspec.yaml`.
+- Ícone do app: `flutter_launcher_icons` (configuração no `pubspec.yaml`, fundo `#141310`, ícone temático do Android 13+). Para regerar: `dart run flutter_launcher_icons`.
+- Splash: `flutter_native_splash` (fundo `#0E0D0B`; Android 12+ com círculo `#141310`), usando `assets/branding/splash*.png`. Para regerar: `dart run flutter_native_splash:create`.
+- Ícone de notificação: `android/app/src/main/res/drawable-*/ic_notificacao.png` (silhueta branca do símbolo).
+- Login e Criar senha: ícone SVG (`flutter_svg`), versão escura/clara conforme o tema, com "Lastro" em Fraunces.
+- Inter (4 pesos) e Fraunces SemiBold embutidas em `assets/fonts/` com as licenças OFL, para funcionar offline.
 
 ### Pacotes liberados além da lista da seção 1
 `flutter_svg`, `google_fonts` (preferir Inter embutida em `assets/fonts`, que funciona offline), `flutter_native_splash` (dev) e `flutter_launcher_icons` (dev).
@@ -294,6 +295,7 @@ Escolhas que não estão óbvias no código ou que ajustam a sugestão da seçã
 - **Padrão do crédito seguro = `parcela`** (fatura do mês): uma compra de R$ 900 em 3x pesa R$ 300 agora, e as parcelas futuras aparecem só como informação. O banco está no **schema v2**: a migração troca `rigido` por `parcela` em quem ainda estava no padrão antigo. Atualizar o app por cima do APK anterior mantém os dados (mesmo pacote e mesma assinatura; a versão em `pubspec.yaml` precisa subir a cada APK novo).
 - **Gasto fixo no crédito** (schema v3, `compromissos.cartao_id`): é sempre recorrente (para parcelar use as parcelas da compra). Em vez de conta pendente, a cobrança entra **sozinha** na fatura do cartão (lançamento de crédito ligado à ocorrência, que já nasce resolvida), do mês de início até o mês seguinte ao atual. Se a fatura do ciclo já foi paga, a cobrança vai para o ciclo seguinte. Editar, pausar ou excluir refaz/remove só as cobranças **futuras**; apagar a cobrança de um mês a dispensa (não volta). Não aparece em Pendentes nem em "Contas do mês" (a fatura já traz o total) e, ao importar a fatura do cartão, a cobrança parecida (mesmo valor, ±5 dias) vem desmarcada.
 - **Saldo inicial** é dinheiro que já existe: não entra em Ganhos, Saldo do mês nem taxa de poupança. Lançamentos com data anterior ao "saldo inicial" da conta não alteram o saldo (o formulário avisa).
+- **Redesign "ouro e grafite" (schema v4)**: a migração `de < 4` troca as cores antigas das categorias do seed pelas novas da paleta (`migracaoCoresCategoriasV4` em `seed.dart`, `UPDATE ... WHERE cor = antiga`); categorias com cor escolhida pelo dono ficam como estão. Cores de cartão não migram (o dono escolhe de novo, se quiser). Nenhuma outra tabela ou regra mudou no redesign.
 
 ### V2 e V3 (implementadas)
 

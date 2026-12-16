@@ -48,4 +48,4 @@ dart run flutter_native_splash:create  # splash (fundo #0E0D0B; Android 12+ com 
 
 As camadas do ícone adaptativo já vêm com a margem da área segura, por isso o `pubspec.yaml` usa `adaptive_icon_foreground_inset: 0`.
 
-No app, o login e a criação de senha usam `lastro-logo-horizontal-claro.svg` no tema claro e `lastro-logo-horizontal-escuro.svg` no escuro (via `flutter_svg`).
+No app, o login e a criação de senha mostram o ícone (`assets/branding/lastro-icone.svg` no tema escuro, `lastro-icone-claro.svg` no claro, via `flutter_svg`) em 84 px, com "Lastro" escrito em Fraunces logo abaixo.

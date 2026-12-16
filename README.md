@@ -5,6 +5,7 @@ App Android de finanças pessoais, offline e de uso individual. Separa ganhos, g
 Especificação completa: [CLAUDE.md](CLAUDE.md). Identidade visual: [lastro-brand/LEIAME.md](lastro-brand/LEIAME.md).
 
 - Package: `com.bernardopatriarca.lastro`
+- Visual: identidade **ouro e grafite** — ouro `#D4AE63` sobre grafite, cores chapadas, Fraunces nos títulos e Inter (com números tabulares) no resto; tema escuro como padrão, claro e automático disponíveis.
 - Stack: Flutter · Riverpod · go_router · drift (SQLite) · fl_chart · local_auth · flutter_secure_storage
 
 ## O que o app faz
@@ -23,6 +24,22 @@ Especificação completa: [CLAUDE.md](CLAUDE.md). Identidade visual: [lastro-bra
 - **Notificações** de vencimento de faturas e contas fixas (opcionais).
 - **Relatórios**: evolução, comparativo com o mês anterior, média por categoria e fixos × variáveis.
 
+## Telas
+
+Tema escuro (padrão):
+
+![Início e telas principais no tema escuro](design/capturas/etapa4-inicio-escuro.png)
+![Lançamentos e lançamento rápido](design/capturas/etapa5-escuro.png)
+![Cartões e investimentos](design/capturas/etapa6-escuro.png)
+![Login, Mais e demais telas](design/capturas/etapa7-escuro.png)
+
+Tema claro:
+
+![Início no tema claro](design/capturas/etapa4-inicio-claro.png)
+![Cartões e investimentos no tema claro](design/capturas/etapa6-claro.png)
+
+Mockups de referência e o relatório do redesign (etapa por etapa) ficam em [`design/`](design/RELATORIO.md).
+
 ## Pré-requisitos
 
 - Flutter (canal stable) e Android SDK no `PATH` (`flutter doctor` sem erros em "Android toolchain")
@@ -37,6 +54,7 @@ flutter run                                        # roda no celular (debug)
 flutter analyze                                    # análise estática (deve ficar sem avisos)
 flutter test                                       # testes
 dart run build_runner build                        # regera o código do drift (após mudar tabelas)
+dart run flutter_launcher_icons                    # regera o ícone do app
 dart run flutter_native_splash:create              # regera o splash
 flutter build apk --release                        # gera o APK (build/app/outputs/flutter-apk/app-release.apk)
 flutter build apk --release --split-per-abi        # APKs menores, um por arquitetura (use o arm64-v8a)
@@ -54,8 +72,10 @@ lib/
                crédito seguro, compromissos, importação, backup...)
   features/    uma pasta por tela (ui + providers)
 assets/
-  branding/    logos e imagens da marca
-  fonts/       Inter (embutida, funciona offline)
+  branding/    logos, ícone e imagens da splash
+  fonts/       Inter e Fraunces (embutidas, funcionam offline)
+design/        mockups, tokens, capturas e relatório do redesign
+lastro-brand/  originais da identidade visual
 test/          testes; arquivos de extrato fictícios em test/fixtures/
 ```
 
