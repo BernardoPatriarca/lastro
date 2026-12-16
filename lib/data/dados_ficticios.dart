@@ -10,12 +10,19 @@ import 'servicos/servico_investimento.dart';
 import 'servicos/servico_orcamento.dart';
 import 'servicos/servico_lancamentos.dart';
 
-/// Dados **fictícios** para testar o app visualmente (só acionável em debug).
-/// Nada aqui vem de extratos reais. Use num app vazio e apague depois com
-/// [apagarTodosOsDados].
+/// Dados de **homologação**, 100% inventados, para testar o app e tirar as
+/// capturas de tela. Só aparecem em Configurações no modo debug (o APK de
+/// release não tem o botão), então nunca chegam ao app de uso real.
+///
+/// Representam uma pessoa fictícia com a vida financeira em dia: salário fixo,
+/// alguns freelas, gastos variados no Pix/débito, um cartão com compras
+/// parceladas, contas fixas (aluguel, internet, plano de saúde, curso), uma
+/// assinatura no crédito, investimentos e metas. Nenhum valor, nome ou
+/// instituição vem de extratos reais. Apague depois com [apagarTodosOsDados].
 Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
   final agora = soData(hoje ?? DateTime.now());
-  final inicio = Competencia.deData(agora).somarMeses(-3);
+  final mesAtual = Competencia.deData(agora);
+  final inicio = mesAtual.somarMeses(-3);
   final lanc = ServicoLancamentos(db);
   final cartaoServ = ServicoCartao(db);
   final compServ = ServicoCompromisso(db);
@@ -25,35 +32,58 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
   };
   int? cat(String nome) => categorias[nome];
 
+  /// Data no dia [d] do mês que fica [mesesAtras] meses antes do atual.
+  DateTime noMes(int mesesAtras, int d) {
+    final c = mesAtual.somarMeses(-mesesAtras);
+    return DateTime(c.ano, c.mes, d);
+  }
+
+  // ---------------------------------------------------------------- contas
   final corrente = await db.contasDao.inserir(
     ContasCompanion.insert(
-      nome: 'Conta Corrente (demo)',
+      nome: 'Banco Aurora (demo)',
       tipo: TipoConta.corrente,
       dataSaldoInicial: inicio.primeiroDia,
-      saldoInicial: const Value(200000),
+      saldoInicial: const Value(318540),
     ),
   );
   final poupanca = await db.contasDao.inserir(
     ContasCompanion.insert(
-      nome: 'Poupança (demo)',
+      nome: 'Poupança Aurora (demo)',
       tipo: TipoConta.poupanca,
       dataSaldoInicial: inicio.primeiroDia,
-      saldoInicial: const Value(800000),
+      saldoInicial: const Value(640000),
       considerarNoCreditoSeguro: const Value(false),
     ),
   );
 
+  // ---------------------------------------------------------------- cartão
   final cartaoId = await db.cartoesDao.inserir(
     CartoesCompanion.insert(
-      nome: 'Cartão Demo',
-      diaFechamento: 10,
-      diaVencimento: 17,
-      limite: const Value(600000),
+      nome: 'Cartão Aurora',
+      diaFechamento: 3,
+      diaVencimento: 10,
+      limite: const Value(850000),
       contaPagamentoId: Value(corrente),
       cor: const Value(0xFF5C4A22), // ouro escuro (paleta de cartões)
     ),
   );
   final cartao = (await db.cartoesDao.obter(cartaoId))!;
+
+  // ------------------------------------------------------- ganhos e gastos
+  Future<void> ganho(int mesesAtras, int dia, int valor, String categoria,
+      String descricao) async {
+    final data = noMes(mesesAtras, dia);
+    if (data.isAfter(agora)) return;
+    await lanc.registrar(
+      tipo: TipoLancamento.ganho,
+      valor: valor,
+      data: data,
+      descricao: descricao,
+      categoriaId: cat(categoria),
+      contaId: corrente,
+    );
+  }
 
   Future<void> gasto(
     int mesesAtras,
@@ -63,11 +93,7 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
     String descricao, {
     FormaPagamento forma = FormaPagamento.pix,
   }) async {
-    final data = DateTime(
-      Competencia.deData(agora).somarMeses(-mesesAtras).ano,
-      Competencia.deData(agora).somarMeses(-mesesAtras).mes,
-      dia,
-    );
+    final data = noMes(mesesAtras, dia);
     if (data.isAfter(agora)) return;
     await lanc.registrar(
       tipo: TipoLancamento.gasto,
@@ -80,84 +106,53 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
     );
   }
 
+  const debito = FormaPagamento.debito;
+  const dinheiro = FormaPagamento.dinheiro;
+
   for (var m = 3; m >= 0; m--) {
-    final base = Competencia.deData(agora).somarMeses(-m);
-    DateTime dia(int d) => DateTime(base.ano, base.mes, d);
+    // Ganhos: salário todo dia 5 e um freela de vez em quando.
+    await ganho(m, 5, 520000, 'Salário', 'Salário');
+    if (m == 2) await ganho(m, 17, 95000, 'Extra', 'Freela: site de cardápio');
+    if (m == 0) await ganho(m, 2, 42000, 'Extra', 'Freela: ajuste em planilha');
+    if (m == 1) await ganho(m, 26, 3870, 'Rendimentos', 'Cashback do mês');
 
-    if (!dia(5).isAfter(agora)) {
-      await lanc.registrar(
-        tipo: TipoLancamento.ganho,
-        valor: 450000,
-        data: dia(5),
-        descricao: 'Salário',
-        categoriaId: cat('Salário'),
-        contaId: corrente,
-      );
-    }
-    if (m == 2 && !dia(18).isAfter(agora)) {
-      await lanc.registrar(
-        tipo: TipoLancamento.ganho,
-        valor: 80000,
-        data: dia(18),
-        descricao: 'Trabalho extra',
-        categoriaId: cat('Extra'),
-        contaId: corrente,
-      );
-    }
-    await gasto(m, 3, 38990, 'Mercado', 'Mercado do mês');
-    await gasto(m, 9, 12480, 'Mercado', 'Feira');
-    await gasto(m, 12, 21050, 'Combustível', 'Posto');
-    await gasto(m, 14, 7890, 'Restaurante', 'Almoço de domingo');
-    await gasto(m, 20, 5490, 'Delivery', 'Pizza');
-    await gasto(
-      m,
-      22,
-      35000,
-      'Saúde',
-      'Consulta',
-      forma: FormaPagamento.debito,
-    );
-    await gasto(
-      m,
-      25,
-      9990,
-      'Assinaturas',
-      'Streaming',
-      forma: FormaPagamento.debito,
-    );
-    if (!dia(8).isAfter(agora)) {
-      await lanc.registrar(
-        tipo: TipoLancamento.aporte,
-        valor: 50000,
-        data: dia(8),
-        descricao: 'Aporte mensal',
-        contaId: corrente,
-      );
-    }
+    // Variam um pouco de mês para mês (m entra no valor) para os gráficos
+    // e o comparativo com o mês anterior terem o que mostrar.
+    await gasto(m, 1, 41280 + m * 1530, 'Mercado', 'Supermercado do mês');
+    await gasto(m, 4, 1850, 'Alimentação', 'Padaria', forma: dinheiro);
+    await gasto(m, 6, 23440 - m * 900, 'Combustível', 'Posto de combustível');
+    await gasto(m, 9, 13760 + m * 420, 'Mercado', 'Feira da semana');
+    await gasto(m, 11, 6890, 'Delivery', 'Delivery de japonês');
+    await gasto(m, 13, 3450, 'Transporte/Carro', 'Corrida por app');
+    await gasto(m, 15, 8920 + m * 300, 'Restaurante', 'Almoço com a família');
+    await gasto(m, 18, 4780, 'Saúde', 'Farmácia', forma: debito);
+    await gasto(m, 20, 6000, 'Lazer', 'Cinema e pipoca', forma: debito);
+    await gasto(m, 23, 2990, 'Delivery', 'Lanche de sábado');
+    await gasto(m, 24, 7900, 'Lazer', 'Bar com amigos');
+    await gasto(m, 27, 15900, 'Celular', 'Plano do celular', forma: debito);
+    await gasto(m, 28, 11240, 'Luz', 'Conta de luz', forma: debito);
   }
+  // Gastos pontuais, para os "maiores gastos" não serem sempre os mesmos.
+  await gasto(2, 21, 46000, 'Manutenção', 'Revisão do carro', forma: debito);
+  await gasto(1, 14, 18500, 'Saúde', 'Consulta no dentista');
+  await gasto(0, 3, 12990, 'Educação', 'Livro técnico');
 
-  // Uma transferência para a poupança no mês passado.
-  final mesPassado = Competencia.deData(agora).somarMeses(-1);
+  // Transferência para a poupança no mês passado.
+  final mesPassado = mesAtual.somarMeses(-1);
   await lanc.registrar(
     tipo: TipoLancamento.transferencia,
-    valor: 100000,
+    valor: 80000,
     data: DateTime(mesPassado.ano, mesPassado.mes, 7),
-    descricao: 'Reserva do mês',
+    descricao: 'Guardar para o IPVA',
     contaId: corrente,
     contaDestinoId: poupanca,
   );
 
-  // Compras no crédito (algumas parceladas) para gerar faturas e comprometido.
-  Future<void> credito(
-    int mesesAtras,
-    int dia,
-    int valor,
-    int parcelas,
-    String descricao,
-    String categoria,
-  ) async {
-    final c = Competencia.deData(agora).somarMeses(-mesesAtras);
-    final data = DateTime(c.ano, c.mes, dia);
+  // ------------------------------------------------- compras no crédito
+  // Algumas parceladas, para gerar faturas futuras e "comprometido".
+  Future<void> credito(int mesesAtras, int dia, int valor, int parcelas,
+      String descricao, String categoria) async {
+    final data = noMes(mesesAtras, dia);
     if (data.isAfter(agora)) return;
     await cartaoServ.registrarCompra(
       cartao: cartao,
@@ -169,11 +164,14 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
     );
   }
 
-  await credito(3, 6, 18990, 1, 'Roupas', 'Compras');
-  await credito(2, 15, 240000, 6, 'Notebook', 'Compras');
-  await credito(1, 4, 9500, 1, 'Livros', 'Educação');
-  await credito(1, 19, 36000, 3, 'Tênis', 'Compras');
-  await credito(0, 2, 15990, 1, 'Material de escritório', 'Compras');
+  await credito(3, 8, 21990, 1, 'Jaqueta de inverno', 'Compras');
+  await credito(3, 22, 329000, 10, 'Geladeira frost free', 'Moradia');
+  await credito(2, 12, 44970, 3, 'Fone de ouvido sem fio', 'Compras');
+  await credito(2, 25, 8950, 1, 'Presente de aniversário', 'Compras');
+  await credito(1, 6, 15600, 1, 'Jantar de comemoração', 'Restaurante');
+  await credito(1, 16, 64800, 4, 'Passagens para o feriado', 'Lazer');
+  await credito(0, 1, 9890, 1, 'Ração e petiscos do pet', 'Compras');
+  await credito(0, 2, 23700, 2, 'Tênis de corrida', 'Compras');
 
   // Faturas já vencidas ficam pagas; a atual e as futuras seguem abertas.
   for (final f in await db.cartoesDao.todasFaturas()) {
@@ -189,10 +187,10 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
     }
   }
 
-  // Contas fixas e receita recorrente.
+  // ------------------------------------------- contas fixas e receita
   await compServ.criarCompromisso(
     descricao: 'Aluguel',
-    valor: 120000,
+    valor: 145000,
     tipo: TipoCompromisso.recorrente,
     dataInicio: DateTime(inicio.ano, inicio.mes, 5),
     forma: FormaPagamento.boleto,
@@ -200,32 +198,29 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
     contaId: corrente,
   );
   await compServ.criarCompromisso(
-    descricao: 'Internet',
-    valor: 9990,
+    descricao: 'Internet fibra',
+    valor: 11990,
     tipo: TipoCompromisso.recorrente,
-    dataInicio: DateTime(inicio.ano, inicio.mes, 10),
+    dataInicio: DateTime(inicio.ano, inicio.mes, 15),
     forma: FormaPagamento.boleto,
     categoriaId: cat('Internet'),
     contaId: corrente,
   );
+  final mesRetrasado = mesAtual.somarMeses(-2);
   await compServ.criarCompromisso(
-    descricao: 'Financiamento do carro',
-    valor: 62000,
+    descricao: 'Curso de inglês',
+    valor: 38900,
     tipo: TipoCompromisso.parcelado,
-    numeroParcelas: 12,
-    dataInicio: DateTime(
-      Competencia.deData(agora).somarMeses(-1).ano,
-      Competencia.deData(agora).somarMeses(-1).mes,
-      20,
-    ),
+    numeroParcelas: 10,
+    dataInicio: DateTime(mesRetrasado.ano, mesRetrasado.mes, 20),
     forma: FormaPagamento.boleto,
-    categoriaId: cat('Transporte/Carro'),
+    categoriaId: cat('Educação'),
     contaId: corrente,
   );
   // Assinatura no crédito: a cobrança entra sozinha na fatura todo mês.
   await compServ.criarCompromisso(
-    descricao: 'Streaming (cartão)',
-    valor: 3990,
+    descricao: 'Streaming de música',
+    valor: 2190,
     tipo: TipoCompromisso.recorrente,
     dataInicio: DateTime(inicio.ano, inicio.mes, 12),
     forma: FormaPagamento.credito,
@@ -235,7 +230,7 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
 
   // Contas de meses anteriores ao atual já foram pagas (só o mês atual fica
   // pendente), como numa vida financeira em dia.
-  final inicioDoMes = Competencia.deData(agora).primeiroDia;
+  final inicioDoMes = mesAtual.primeiroDia;
   for (final o in await db.compromissosDao.todasOcorrencias()) {
     if (o.status == StatusOcorrencia.pendente &&
         o.dataVencimento.isBefore(inicioDoMes)) {
@@ -243,51 +238,66 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
     }
   }
 
-  // Investimentos, metas e orçamento do mês.
+  // ------------------------------------------- investimentos e metas
   final inv = ServicoInvestimento(db);
   final reserva = await inv.criar(
     nome: 'Reserva de emergência',
     tipo: TipoInvestimento.reserva,
   );
-  final cdb = await inv.criar(
-    nome: 'CDB Banco Demo',
-    tipo: TipoInvestimento.cdb,
+  final tesouro = await inv.criar(
+    nome: 'Tesouro Selic (demo)',
+    tipo: TipoInvestimento.tesouro,
   );
+  final fiis = await inv.criar(
+    nome: 'Carteira de FIIs (demo)',
+    tipo: TipoInvestimento.fiis,
+  );
+  // Começam com um saldo já existente (atualização de saldo, sem lançamento).
+  final antes = inicio.primeiroDia;
+  await inv.atualizarSaldo(investimentoId: reserva, saldo: 820000, data: antes);
+  await inv.atualizarSaldo(investimentoId: tesouro, saldo: 415000, data: antes);
+  await inv.atualizarSaldo(investimentoId: fiis, saldo: 186000, data: antes);
+
+  // Aporte todo dia 8, alternando o destino.
+  final destinos = [reserva, tesouro, reserva, fiis];
   for (var m = 3; m >= 0; m--) {
-    final base = Competencia.deData(agora).somarMeses(-m);
-    final data = DateTime(base.ano, base.mes, 8);
+    final data = noMes(m, 8);
     if (data.isAfter(agora)) continue;
     await inv.aportar(
       contaId: corrente,
-      valor: 50000,
+      valor: m == 0 ? 60000 : 50000,
       data: data,
-      investimentoId: m.isEven ? reserva : cdb,
+      investimentoId: destinos[m],
       descricao: 'Aporte mensal',
     );
   }
-  await inv.atualizarSaldo(investimentoId: reserva, saldo: 108000, data: agora);
+  // Rendimento: a reserva foi atualizada hoje com o saldo do banco.
+  await inv.atualizarSaldo(investimentoId: reserva, saldo: 935470, data: agora);
+
   await inv.criarMeta(
     nome: 'Reserva de 6 meses',
-    valorAlvo: 1500000,
+    valorAlvo: 1800000,
     prazo: DateTime(agora.year + 1, agora.month, 28),
     investimentoId: reserva,
   );
   await inv.criarMeta(
-    nome: 'Viagem de fim de ano',
-    valorAlvo: 600000,
-    prazo: DateTime(agora.year, 12, 15),
+    nome: 'Viagem de férias',
+    valorAlvo: 900000,
+    prazo: DateTime(agora.year + 1, 7, 1),
   );
-  final orc = ServicoOrcamento(db);
-  final mesAtual = Competencia.deData(agora);
-  await orc.definirLimite(cat('Alimentação')!, mesAtual, 80000);
-  await orc.definirLimite(cat('Transporte/Carro')!, mesAtual, 30000);
-  await orc.definirLimite(cat('Lazer')!, mesAtual, 20000);
 
+  // ------------------------------------------- orçamento do mês
+  final orc = ServicoOrcamento(db);
+  await orc.definirLimite(cat('Alimentação')!, mesAtual, 80000);
+  await orc.definirLimite(cat('Transporte/Carro')!, mesAtual, 40000);
+  await orc.definirLimite(cat('Lazer')!, mesAtual, 25000);
+
+  // Próximos salários entram como receita prevista a confirmar.
   await compServ.criarReceita(
     descricao: 'Salário',
-    valorPrevisto: 450000,
+    valorPrevisto: 520000,
     contaId: corrente,
-    dataInicio: Competencia.deData(agora).somarMeses(1).primeiroDia,
+    dataInicio: mesAtual.somarMeses(1).primeiroDia,
     diaPrevisto: 5,
     categoriaId: cat('Salário'),
   );
