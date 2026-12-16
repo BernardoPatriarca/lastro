@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,7 +91,6 @@ class _Evolucao extends StatelessWidget {
       (m, p) => [m, p.ganhos, p.gastos, p.investido].reduce((a, b) => a > b ? a : b),
     );
     final n = pontos.length;
-    final largura = (n * 62.0).clamp(300.0, 900.0);
     final temDados = maximo > 0;
     int media(int Function(PontoMensal) f) => pontos.fold<int>(0, (s, p) => s + f(p)) ~/ n;
 
@@ -137,66 +138,73 @@ class _Evolucao extends StatelessWidget {
                           style: tema.textTheme.bodyMedium
                               ?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
                     )
-                  : SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      reverse: true, // abre mostrando os meses mais recentes
-                      child: SizedBox(
-                        width: largura,
-                        child: BarChart(
-                          BarChartData(
-                            alignment: BarChartAlignment.spaceAround,
-                            maxY: maximo * 1.15,
-                            gridData: const FlGridData(show: false),
-                            borderData: FlBorderData(show: false),
-                            titlesData: FlTitlesData(
-                              leftTitles: const AxisTitles(),
-                              rightTitles: const AxisTitles(),
-                              topTitles: const AxisTitles(),
-                              bottomTitles: AxisTitles(
-                                sideTitles: SideTitles(
-                                  showTitles: true,
-                                  reservedSize: 24,
-                                  getTitlesWidget: (v, _) => Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Text(_mesCurto(pontos[v.toInt()].competencia),
-                                        style: tema.textTheme.labelSmall),
+                  : LayoutBuilder(
+                      builder: (context, limites) {
+                        // Ocupa a largura do card quando todos os meses cabem
+                        // (6 meses, num celular comum); só rola quando não cabem.
+                        final largura = math.max(limites.maxWidth, n * _larguraPorMes);
+                        return SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          reverse: true, // abre mostrando os meses mais recentes
+                          child: SizedBox(
+                            width: largura,
+                            child: BarChart(
+                              BarChartData(
+                                alignment: BarChartAlignment.spaceAround,
+                                maxY: maximo * 1.15,
+                                gridData: const FlGridData(show: false),
+                                borderData: FlBorderData(show: false),
+                                titlesData: FlTitlesData(
+                                  leftTitles: const AxisTitles(),
+                                  rightTitles: const AxisTitles(),
+                                  topTitles: const AxisTitles(),
+                                  bottomTitles: AxisTitles(
+                                    sideTitles: SideTitles(
+                                      showTitles: true,
+                                      reservedSize: 24,
+                                      getTitlesWidget: (v, _) => Padding(
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: Text(_mesCurto(pontos[v.toInt()].competencia),
+                                            style: tema.textTheme.labelSmall),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                            barTouchData: BarTouchData(
-                              touchTooltipData: BarTouchTooltipData(
-                                getTooltipColor: (_) => tema.colorScheme.inverseSurface,
-                                getTooltipItem: (g, _, rod, rodIndex) {
-                                  final p = pontos[g.x];
-                                  final nome = ['Ganhos', 'Gastos', 'Investido'][rodIndex];
-                                  final valor = [p.ganhos, p.gastos, p.investido][rodIndex];
-                                  return BarTooltipItem(
-                                    '${FormatoData.mesAno(p.competencia.primeiroDia)}\n$nome: ${Moeda.formatar(valor)}',
-                                    TextStyle(
-                                      color: tema.colorScheme.onInverseSurface,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            barGroups: [
-                              for (var i = 0; i < n; i++)
-                                BarChartGroupData(
-                                  x: i,
-                                  barsSpace: 3,
-                                  barRods: [
-                                    _barra(pontos[i].ganhos, _corGanhos),
-                                    _barra(pontos[i].gastos, _corGastos),
-                                    _barra(pontos[i].investido, _corInvestido),
-                                  ],
+                                barTouchData: BarTouchData(
+                                  touchTooltipData: BarTouchTooltipData(
+                                    getTooltipColor: (_) => tema.colorScheme.inverseSurface,
+                                    getTooltipItem: (g, _, rod, rodIndex) {
+                                      final p = pontos[g.x];
+                                      final nome = ['Ganhos', 'Gastos', 'Investido'][rodIndex];
+                                      final valor = [p.ganhos, p.gastos, p.investido][rodIndex];
+                                      return BarTooltipItem(
+                                        '${FormatoData.mesAno(p.competencia.primeiroDia)}\n$nome: ${Moeda.formatar(valor)}',
+                                        TextStyle(
+                                          color: tema.colorScheme.onInverseSurface,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      );
+                                    },
+                                  ),
                                 ),
-                            ],
+                                barGroups: [
+                                  for (var i = 0; i < n; i++)
+                                    BarChartGroupData(
+                                      x: i,
+                                      barsSpace: 3,
+                                      barRods: [
+                                        _barra(pontos[i].ganhos, _corGanhos),
+                                        _barra(pontos[i].gastos, _corGastos),
+                                        _barra(pontos[i].investido, _corInvestido),
+                                      ],
+                                    ),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
             ),
           ],
@@ -204,6 +212,10 @@ class _Evolucao extends StatelessWidget {
       ),
     );
   }
+
+  /// Largura mínima de um mês no gráfico: 3 barras de 12 + 2 espaços de 3,
+  /// mais folga entre os meses.
+  static const _larguraPorMes = 52.0;
 
   BarChartRodData _barra(int valor, Color cor) => BarChartRodData(
         toY: valor.toDouble(),

@@ -66,6 +66,27 @@ void main() {
     await encerrar(tester, amb);
   });
 
+  testWidgets('gráfico de 6 meses cabe no card de um celular comum; 12 meses rola',
+      (tester) async {
+    final (_, amb) = await abrir(tester); // 390 dp de largura
+    double rolagemMaxima() => tester
+        .state<ScrollableState>(find.descendant(
+          of: find.byWidgetPredicate(
+              (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal),
+          matching: find.byType(Scrollable),
+        ))
+        .position
+        .maxScrollExtent;
+
+    // Antes o gráfico tinha 6 × 62 px e escondia a primeira barra de julho.
+    expect(rolagemMaxima(), 0);
+
+    await tester.tap(find.text('Últimos 12 meses'));
+    await tester.pumpAndSettle();
+    expect(rolagemMaxima(), greaterThan(0));
+    await encerrar(tester, amb);
+  });
+
   testWidgets('relatórios sem dados mostram estados vazios', (tester) async {
     final (_, amb) = await abrir(tester, demo: false);
     expect(find.text('Sem movimentos neste período.'), findsOneWidget);

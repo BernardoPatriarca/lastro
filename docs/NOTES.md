@@ -28,9 +28,9 @@
 - `lib/data/dados_ficticios.dart`: 6 months of data, a one-year investment history, overdue bills marked as paid.
   The richer data exposed the two overflows above in `test/features/telas_estreitas_test.dart`.
 
-## Left out
+## Fixed after the first pass
 
-- Reports screen: on a 411 dp wide phone the 6-month bar chart is slightly wider than the card and opens scrolled to the right, so July's income bar is hidden. Not shown in the screenshots until fixed.
+- Reports screen: the 6-month bar chart was 6 × 62 px, slightly wider than the card on a common phone, and opened scrolled to the right, hiding July's income bar. It now uses the card width when the months fit and only scrolls when they don't (12 months). Covered by a test in `test/features/relatorios_test.dart`. The reports screen is still not in the README screenshots.
 
 ## Portfolio export
 
