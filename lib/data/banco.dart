@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   /// Versão do schema. Ao mudar tabelas: incremente e trate em [onUpgrade].
-  static const versaoSchema = 3;
+  static const versaoSchema = 4;
 
   @override
   int get schemaVersion => versaoSchema;
@@ -80,6 +80,18 @@ class AppDatabase extends _$AppDatabase {
             final colunas = await customSelect('PRAGMA table_info(compromissos)').get();
             if (!colunas.any((c) => c.read<String>('name') == 'cartao_id')) {
               await m.addColumn(compromissos, compromissos.cartaoId);
+            }
+          }
+          if (de < 4) {
+            // v4: nova identidade "ouro e grafite". Categorias que ainda estão
+            // com a cor padrão antiga do seed ganham a cor nova; as que o dono
+            // mudou continuam como estão. Cartões mantêm a cor que têm.
+            for (final MapEntry(key: antiga, value: nova)
+                in migracaoCoresCategoriasV4.entries) {
+              await customStatement(
+                'UPDATE categorias SET cor = ? WHERE cor = ?',
+                [nova, antiga],
+              );
             }
           }
         },

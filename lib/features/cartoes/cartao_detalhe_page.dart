@@ -15,6 +15,7 @@ import '../../domain/fatura.dart';
 import '../lancamentos/lancamento_acoes.dart';
 import 'cartao_visual.dart';
 import 'pagar_fatura.dart';
+import '../../core/theme/cores_lastro.dart';
 
 /// Detalhe do cartão: fatura atual (e navegação para as futuras/passadas),
 /// lançamentos e parcelas, datas e botão "Pagar fatura".
@@ -259,10 +260,11 @@ class _ChipStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final cores = context.coresLastro;
     final (texto, cor, icone) = switch (status) {
-      StatusFatura.aberta => ('Aberta', tema.colorScheme.secondary, Icons.lock_open_rounded),
-      StatusFatura.fechada => ('Fechada', const Color(0xFFF59E0B), Icons.lock_rounded),
-      StatusFatura.paga => ('Paga', const Color(0xFF22C55E), Icons.check_circle_rounded),
+      StatusFatura.aberta => ('Aberta', tema.colorScheme.primary, Icons.lock_open_rounded),
+      StatusFatura.fechada => ('Fechada', cores.alerta, Icons.lock_rounded),
+      StatusFatura.paga => ('Paga', cores.positivo, Icons.check_circle_rounded),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),

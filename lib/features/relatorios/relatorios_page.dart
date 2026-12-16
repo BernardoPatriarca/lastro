@@ -358,7 +358,7 @@ class _MediaPorCategoria extends ConsumerWidget {
                         minHeight: 6,
                         color: e.key == null
                             ? tema.colorScheme.outline
-                            : Color(categorias[e.key]?.cor ?? 0xFF14B8A6),
+                            : categorias[e.key] != null ? Color(categorias[e.key]!.cor) : PaletaLastro.categorias.last,
                       ),
                     ),
                   ],

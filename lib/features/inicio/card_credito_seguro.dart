@@ -6,6 +6,7 @@ import '../../core/widgets/valor_monetario.dart';
 import '../../data/derivados.dart';
 import '../../domain/credito_seguro.dart';
 import '../../domain/enums.dart';
+import '../../core/theme/cores_lastro.dart';
 
 /// Card de destaque "Pode gastar no crédito" (regra 5.1): valor, barra do
 /// quanto do saldo já está comprometido e aviso quando fica negativo.
@@ -19,11 +20,13 @@ class CardCreditoSeguro extends ConsumerWidget {
     final esquema = tema.colorScheme;
     final negativo = r.negativo;
 
-    final cores = negativo
-        ? const [Color(0xFFB91C1C), Color(0xFF7F1D1D)]
-        : [esquema.primary, esquema.primaryContainer];
-    const texto = Colors.white;
-    final suave = Colors.white.withValues(alpha: 0.82);
+    // Bloco grafite nos dois temas (o desenho completo vem na Etapa 4).
+    final destaque = esquema.brightness == Brightness.dark
+        ? PaletaLastro.destaqueEscuro
+        : PaletaLastro.destaqueClaro;
+    final cores = [destaque, destaque];
+    const texto = PaletaLastro.marfim;
+    final suave = PaletaLastro.apoioEscuro;
 
     final raio = BorderRadius.circular(28);
     return Container(
@@ -108,9 +111,9 @@ class CardCreditoSeguro extends ConsumerWidget {
                       builder: (_, v, _) => LinearProgressIndicator(
                         value: v,
                         minHeight: 8,
-                        backgroundColor: Colors.white.withValues(alpha: 0.22),
+                        backgroundColor: PaletaLastro.bordaEscura,
                         color: negativo
-                            ? const Color(0xFFFCA5A5)
+                            ? CoresLastro.escuro.negativo
                             : esquema.secondary,
                       ),
                     ),
@@ -175,7 +178,7 @@ class _Mini extends StatelessWidget {
           ValorMonetario(
             valor,
             estilo: const TextStyle(
-              color: Colors.white,
+              color: PaletaLastro.marfim,
               fontSize: 13,
               fontWeight: FontWeight.w700,
             ),

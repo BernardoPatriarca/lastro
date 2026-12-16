@@ -1,4 +1,6 @@
 import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lastro/data/auth/armazenamento_seguro.dart';
 import 'package:lastro/data/auth/autenticador_biometrico.dart';
@@ -42,4 +44,11 @@ class Ambiente {
       ];
 
   Future<void> fechar() => db.close();
+}
+
+/// Rola até [alvo] e o deixa no meio da tela (longe da barra fixa de baixo).
+/// Mais robusto que `scrollUntilVisible`, que pode parar com o alvo coberto.
+Future<void> rolarAte(WidgetTester tester, Finder alvo) async {
+  await Scrollable.ensureVisible(tester.element(alvo), alignment: 0.5);
+  await tester.pumpAndSettle();
 }

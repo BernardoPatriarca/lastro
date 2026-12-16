@@ -2,7 +2,10 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:lastro/core/icones.dart';
 import 'package:lastro/data/banco.dart';
+import 'package:lastro/data/seed.dart';
 import 'package:lastro/domain/enums.dart';
 
 /// Simula quem já tinha o app instalado (schema v1): atualizar o app mantém os
@@ -84,5 +87,42 @@ void main() {
     // a coluna nova existe e aceita valor
     final colunas = await db.customSelect('PRAGMA table_info(compromissos)').get();
     expect(colunas.map((c) => c.read<String>('name')), contains('cartao_id'));
+  });
+
+  test('v3 -> v4: categorias com a cor antiga do seed ganham a cor nova; '
+      'as personalizadas e os cartões ficam como estão', () async {
+    final antes = AppDatabase.forTesting(NativeDatabase(arquivo));
+    // Banco "antigo": volta as categorias do seed para as cores verde-água.
+    final porNome = {for (final c in await antes.categoriasDao.todas()) c.nome: c};
+    Future<void> pintar(String nome, int cor) => antes.customStatement(
+        'UPDATE categorias SET cor = ? WHERE id = ?', [cor, porNome[nome]!.id]);
+    await pintar('Moradia', 0xFF0F766E);
+    await pintar('Mercado', 0xFFF59E0B);
+    await pintar('Salário', 0xFF16A34A);
+    await pintar('Lazer', 0xFF123456); // cor que o dono escolheu
+    final cartaoId = await antes.cartoesDao.inserir(CartoesCompanion.insert(
+      nome: 'Cartão', diaFechamento: 10, diaVencimento: 17,
+      cor: const Value(0xFF0F766E), // cartão na cor antiga continua
+    ));
+    await antes.customStatement('PRAGMA user_version = 3');
+    await antes.close();
+
+    final db = AppDatabase.forTesting(NativeDatabase(arquivo)); // abre e migra
+    addTearDown(db.close);
+    final depois = {for (final c in await db.categoriasDao.todas()) c.nome: c};
+    expect(depois['Moradia']!.cor, 0xFFD4AE63);
+    expect(depois['Mercado']!.cor, 0xFF7FB89A);
+    expect(depois['Salário']!.cor, 0xFF7FB89A);
+    expect(depois['Lazer']!.cor, 0xFF123456);
+    expect((await db.cartoesDao.obter(cartaoId))!.cor, 0xFF0F766E);
+  });
+
+  test('banco novo já nasce com as cores novas nas categorias', () async {
+    final db = AppDatabase.forTesting(NativeDatabase(arquivo));
+    addTearDown(db.close);
+    final antigas = migracaoCoresCategoriasV4.keys.toSet();
+    final cores = (await db.categoriasDao.todas()).map((c) => c.cor);
+    expect(cores.where(antigas.contains), isEmpty);
+    expect(cores.every(coresCategoria.contains), isTrue);
   });
 }

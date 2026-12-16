@@ -50,7 +50,7 @@ Future<void> popularDadosFicticios(AppDatabase db, {DateTime? hoje}) async {
       diaVencimento: 17,
       limite: const Value(600000),
       contaPagamentoId: Value(corrente),
-      cor: const Value(0xFF6366F1),
+      cor: const Value(0xFF5C4A22), // ouro escuro (paleta de cartões)
     ),
   );
   final cartao = (await db.cartoesDao.obter(cartaoId))!;

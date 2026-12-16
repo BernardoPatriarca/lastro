@@ -11,6 +11,7 @@ import 'contas_do_mes_card.dart';
 import 'grade_totais.dart';
 import 'maiores_gastos_card.dart';
 import 'pizza_gastos_card.dart';
+import '../../core/widgets/titulo_tela.dart';
 
 /// Dashboard: crédito seguro em destaque, alertas, totais do mês, projeção,
 /// contas do mês, gastos por categoria, top categorias com orçamento,
@@ -24,8 +25,8 @@ class InicioPage extends ConsumerWidget {
     final espaco = const SizedBox(height: 14);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Início'),
+      appBar: TituloTela.appBar(
+        'Início',
         actions: [
           IconButton(
             tooltip: ocultar ? 'Mostrar valores' : 'Ocultar valores',

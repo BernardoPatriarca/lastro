@@ -6,6 +6,7 @@ import '../../core/icones.dart';
 import '../../core/widgets/valor_monetario.dart';
 import '../../data/derivados.dart';
 import '../../domain/resumo_mes.dart';
+import '../../core/theme/cores_lastro.dart';
 
 /// Gráfico de pizza dos gastos do mês por categoria (+ legenda acessível).
 class PizzaGastosCard extends ConsumerStatefulWidget {
@@ -17,10 +18,6 @@ class PizzaGastosCard extends ConsumerStatefulWidget {
 
 class _PizzaGastosCardState extends ConsumerState<PizzaGastosCard> {
   int _tocada = -1;
-
-  static const _paleta = [
-    0xFF14B8A6, 0xFF3B82F6, 0xFFF59E0B, 0xFF8B5CF6, 0xFFEC4899, 0xFFEF4444,
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +34,7 @@ class _PizzaGastosCardState extends ConsumerState<PizzaGastosCard> {
     Color cor(int i, FatiaCategoria f) {
       if (f.categoriaId == idOutras || f.categoriaId == null) return tema.colorScheme.outline;
       final c = categorias[f.categoriaId];
-      return c != null ? Color(c.cor) : Color(_paleta[i % _paleta.length]);
+      return c != null ? Color(c.cor) : PaletaLastro.categorias[i % PaletaLastro.categorias.length];
     }
 
     return Card(

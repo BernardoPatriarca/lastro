@@ -7,6 +7,7 @@ import '../../core/widgets/estado_vazio.dart';
 import '../../data/derivados.dart';
 import '../../data/providers.dart';
 import 'cartao_visual.dart';
+import '../../core/widgets/titulo_tela.dart';
 
 /// Lista de cartões: limite, usado, disponível e fatura atual.
 class CartoesPage extends ConsumerWidget {
@@ -18,8 +19,8 @@ class CartoesPage extends ConsumerWidget {
     final resumos = ref.watch(resumosCartaoProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Cartões'),
+      appBar: TituloTela.appBar(
+        'Cartões',
         actions: [
           IconButton(
             tooltip: 'Novo cartão',

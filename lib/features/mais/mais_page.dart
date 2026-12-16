@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/app_router.dart';
+import '../../core/widgets/titulo_tela.dart';
 
 /// Menu "Mais": atalhos para as áreas secundárias do app.
 class MaisPage extends StatelessWidget {
@@ -10,7 +11,7 @@ class MaisPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mais')),
+      appBar: TituloTela.appBar('Mais'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [

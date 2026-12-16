@@ -48,6 +48,7 @@ void main() {
     final rolagem = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.widgetWithText(ChoiceChip, '3x'), 150,
         scrollable: rolagem);
+    await rolarAte(tester, find.widgetWithText(ChoiceChip, '3x'));
     await tester.tap(find.widgetWithText(ChoiceChip, '3x'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.textContaining('1ª de'), 150,

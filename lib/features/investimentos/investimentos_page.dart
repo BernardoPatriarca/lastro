@@ -15,6 +15,7 @@ import '../../data/providers.dart';
 import '../../domain/competencia.dart';
 import '../../domain/enums.dart';
 import '../../domain/investimentos.dart';
+import '../../core/widgets/titulo_tela.dart';
 
 /// Investimentos (V2): patrimônio e evolução mensal, lista por tipo e metas.
 class InvestimentosPage extends ConsumerWidget {
@@ -36,8 +37,8 @@ class InvestimentosPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Investimentos'),
+      appBar: TituloTela.appBar(
+        'Investimentos',
         actions: [
           IconButton(
             tooltip: 'Novo investimento',

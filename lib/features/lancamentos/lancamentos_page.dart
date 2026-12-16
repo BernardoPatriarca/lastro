@@ -13,6 +13,7 @@ import 'filtros_sheet.dart';
 import 'lancamento_acoes.dart';
 import 'lancamento_util.dart';
 import 'pendentes_secao.dart';
+import '../../core/widgets/titulo_tela.dart';
 
 class _CabecalhoDia {
   const _CabecalhoDia(this.data, this.total);
@@ -68,6 +69,7 @@ class _LancamentosPageState extends ConsumerState<LancamentosPage> {
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 68,
         title: _buscando
             ? TextField(
                 controller: _busca,
@@ -79,7 +81,7 @@ class _LancamentosPageState extends ConsumerState<LancamentosPage> {
                 ),
                 onChanged: ref.read(filtroLancamentosProvider.notifier).busca,
               )
-            : const Text('Lançamentos'),
+            : const TituloTela('Lançamentos'),
         actions: [
           IconButton(
             tooltip: _buscando ? 'Fechar busca' : 'Buscar',

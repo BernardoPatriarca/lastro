@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/icones.dart';
+import '../../core/theme/cores_lastro.dart';
 import '../../data/banco.dart';
 import '../../data/providers.dart';
 import '../../domain/enums.dart';
@@ -29,7 +30,7 @@ class _CategoriaFormPageState extends ConsumerState<CategoriaFormPage> {
   TipoCategoria _tipo = TipoCategoria.gasto;
   int? _paiId;
   String _icone = 'category';
-  int _cor = coresDisponiveis[1];
+  int _cor = coresCategoria[1];
   bool _ativa = true;
   bool _temFilhas = false;
 
@@ -253,7 +254,7 @@ class _CategoriaFormPageState extends ConsumerState<CategoriaFormPage> {
                             spacing: 12,
                             runSpacing: 12,
                             children: [
-                              for (final c in coresDisponiveis)
+                              for (final c in opcoesDeCor(coresCategoria, _cor))
                                 GestureDetector(
                                   onTap: () => setState(() => _cor = c),
                                   child: AnimatedContainer(
@@ -271,7 +272,7 @@ class _CategoriaFormPageState extends ConsumerState<CategoriaFormPage> {
                                       ),
                                     ),
                                     child: _cor == c
-                                        ? const Icon(Icons.check_rounded, color: Colors.white, size: 20)
+                                        ? Icon(Icons.check_rounded, color: _corDoCheck(c), size: 20)
                                         : null,
                                   ),
                                 ),
@@ -334,3 +335,9 @@ class _CategoriaFormPageState extends ConsumerState<CategoriaFormPage> {
     );
   }
 }
+
+/// Cor do "check" sobre a amostra: escuro nas cores claras, marfim nas escuras.
+Color _corDoCheck(int cor) =>
+    ThemeData.estimateBrightnessForColor(Color(cor)) == Brightness.dark
+        ? PaletaLastro.marfim
+        : PaletaLastro.textoClaro;

@@ -27,3 +27,30 @@ Ambiente de conferência: emulador Android `lastro_test` (1080×2400). Os dados 
 **Resultado**: `flutter analyze` sem problemas; `flutter test` 314 passando. Capturas: `capturas/etapa1-splash-criar-senha.png`, `capturas/etapa1-icone.png` (o resto das telas ainda está no tema antigo até a Etapa 2).
 
 **Conferir no celular**: ícone na gaveta/tela inicial (inclusive ícone temático do Android 13+) e splash ao abrir.
+
+---
+
+## Etapa 2 — Tema e cores
+
+**Feito**
+1. `lib/core/theme/cores_lastro.dart` substituído pelo de `design/tokens/` (mantém `positivo`/`negativo`/`alerta` e ganha os tons suaves, `ouro`, `ouroSuave`, `textoApoio`, `textoFraco`, `borda`, `superficieElevada`). Acrescentei só `PaletaLastro.destaqueEscuro`/`destaqueClaro` (grafite do card de destaque, `#1B1913`/`#1A1712`).
+2. `lib/core/theme/tema.dart` reescrito: todos os papéis do `ColorScheme` de `esquema-cores.md` definidos explicitamente (escuro e claro) e temas de AppBar, Card (raio 20, borda só no claro), NavigationBar (68, indicador `primaryContainer`, ícone ativo `primary`, rótulo 11/600), FAB (raio 18, ícone 28), Chip (raio 10), InputDecoration (preenchido, raio 14, foco 1,5 px `primary`), FilledButton (52, raio 16), OutlinedButton, TextButton, SegmentedButton, BottomSheet, Dialog, SnackBar, ListTile, Divider, ProgressIndicator e Switch (mais Checkbox, PopupMenu, DatePicker e seleção de texto). Escuro continua padrão.
+3. AppBar com título em Fraunces 600 (26 nas telas internas). Novo widget `lib/core/widgets/titulo_tela.dart` (`TituloTela`, título 28 + subtítulo opcional em cima, e `TituloTela.appBar(...)`), já usado nas 5 abas principais.
+4. Cores fixas trocadas: status da fatura (`cartao_detalhe_page`), cartão visual e card do crédito seguro (texto marfim, coral do tema), paleta da pizza (agora `PaletaLastro.categorias`), cor padrão dos relatórios e cor do cartão dos dados fictícios.
+5. Formulário de categoria oferece `PaletaLastro.categorias`; o de cartão, os 7 tons sóbrios (`coresCartao` em `core/icones.dart`). Se a cor atual de um item antigo não está na paleta nova, ela aparece no fim da lista para não sumir (`opcoesDeCor`). O "check" da amostra fica escuro nas cores claras.
+6. **Migração v4** (`banco.dart`): `UPDATE categorias SET cor = nova WHERE cor = antiga` para as 13 cores antigas do seed (mapa `migracaoCoresCategoriasV4` em `seed.dart`). `seed.dart` com as cores novas. Testes em `test/data/migracao_test.dart`: banco v3 com cores antigas → migra; categoria com cor personalizada e cartão continuam iguais; banco novo já nasce com a paleta nova.
+
+**Cores fixas que ficaram (e por quê)**
+- `Colors.transparent` (Material/Ink dos cartões e do card de destaque) e `Colors.black` no `Color.lerp` do degradê do cartão — o degradê sai na Etapa 6.
+- `Colors.white` como `onPrimary`/`onError` do tema claro (é o papel definido no esquema).
+- `tabelas.dart`: os `withDefault` de `cor` (cartões `0xFF0F766E`, categorias `0xFF14B8A6`) **não mudaram** para não mexer em tabela; os formulários sempre gravam a cor escolhida, então o padrão só valeria para inserção sem cor.
+
+**Pontos para você decidir**
+- Uma categoria que você criou e pintou com exatamente uma das cores antigas do seed (por exemplo o verde-água `#14B8A6` da paleta antiga) também é migrada: a migração só enxerga a cor, como pedido no prompt.
+- Restaurar um **backup antigo** (schema ≤ 3) traz de volta as cores antigas das categorias (a restauração copia as linhas cruas, como já fazia com a configuração do crédito seguro). Não mexi para não mudar o fluxo de backup; se quiser, dá para aplicar o mesmo mapa ao restaurar.
+- `cartao_fluxo_test`: com campos um pouco mais altos, o chip "3x" parava coberto pela barra do botão Salvar depois do `scrollUntilVisible`. Criei `rolarAte()` em `test/helpers/ambiente.dart` (centraliza o alvo) e usei nesse passo.
+
+**Resultado**: `flutter analyze` sem problemas; `flutter test` 316 passando. Capturas: `capturas/etapa2-inicio-escuro.png`, `etapa2-abas-escuro.png`, `etapa2-abas-claro.png`.
+Obs.: as capturas do emulador saem uns 7% mais escuras que as cores reais (fundo claro `#F6F3EC` aparece `#E4E1DA`, card branco aparece `#ECECEC`); é o emulador, não o app.
+
+**Conferir no celular**: ao atualizar, as categorias padrão trocam de cor e as que você personalizou ficam iguais; formulários de categoria e cartão com as paletas novas.

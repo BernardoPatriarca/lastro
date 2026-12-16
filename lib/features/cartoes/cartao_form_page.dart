@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/icones.dart';
+import '../../core/theme/cores_lastro.dart';
 import '../../core/widgets/campo_valor.dart';
 import '../../data/banco.dart';
 import '../../data/derivados.dart';
@@ -28,7 +29,7 @@ class _CartaoFormPageState extends ConsumerState<CartaoFormPage> {
   int _fechamento = 10;
   int _vencimento = 17;
   int? _contaId;
-  int _cor = coresDisponiveis.first;
+  int _cor = coresCartao.first;
   bool _ativo = true;
 
   bool get _edicao => widget.id != null;
@@ -253,7 +254,7 @@ class _CartaoFormPageState extends ConsumerState<CartaoFormPage> {
                             spacing: 12,
                             runSpacing: 12,
                             children: [
-                              for (final c in coresDisponiveis)
+                              for (final c in opcoesDeCor(coresCartao, _cor))
                                 GestureDetector(
                                   onTap: () => setState(() => _cor = c),
                                   child: AnimatedContainer(
@@ -271,7 +272,7 @@ class _CartaoFormPageState extends ConsumerState<CartaoFormPage> {
                                       ),
                                     ),
                                     child: _cor == c
-                                        ? const Icon(Icons.check_rounded, color: Colors.white, size: 20)
+                                        ? Icon(Icons.check_rounded, color: _corDoCheck(c), size: 20)
                                         : null,
                                   ),
                                 ),
@@ -304,3 +305,9 @@ class _CartaoFormPageState extends ConsumerState<CartaoFormPage> {
     );
   }
 }
+
+/// Cor do "check" sobre a amostra: escuro nas cores claras, marfim nas escuras.
+Color _corDoCheck(int cor) =>
+    ThemeData.estimateBrightnessForColor(Color(cor)) == Brightness.dark
+        ? PaletaLastro.marfim
+        : PaletaLastro.textoClaro;

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'theme/cores_lastro.dart';
+
 /// Ícones disponíveis para categorias (a chave é gravada no banco).
 const Map<String, IconData> iconesCategoria = {
   'home': Icons.home_rounded,
@@ -35,11 +37,28 @@ const Map<String, IconData> iconesCategoria = {
 IconData iconeDe(String? chave) =>
     iconesCategoria[chave] ?? Icons.category_rounded;
 
-/// Cores oferecidas ao criar/editar categorias e cartões.
-const List<int> coresDisponiveis = [
-  0xFF0F766E, 0xFF14B8A6, 0xFF16A34A, 0xFF22C55E, 0xFF3B82F6, 0xFF6366F1,
-  0xFF8B5CF6, 0xFFEC4899, 0xFFEF4444, 0xFFF59E0B, 0xFF64748B, 0xFF94A3B8,
+/// Cores oferecidas ao criar/editar categorias: a paleta de categorias da
+/// marca, na ordem fixa (a mesma dos gráficos).
+final List<int> coresCategoria = [
+  for (final c in PaletaLastro.categorias) c.toARGB32(),
 ];
+
+/// Cores oferecidas ao criar/editar cartões: tons sóbrios e escuros, para o
+/// texto marfim do cartão ficar legível. Cartões antigos mantêm a cor que têm.
+const List<int> coresCartao = [
+  0xFF23201A, // grafite
+  0xFF5C4A22, // ouro escuro
+  0xFF2F4A3C, // sálvia
+  0xFF2E3D52, // névoa
+  0xFF5A3326, // terracota
+  0xFF3E3550, // lilás
+  0xFF3A4048, // ardósia
+];
+
+/// Opções de cor de um formulário: a paleta e, se a cor atual (escolhida numa
+/// versão anterior do app) não estiver nela, a cor atual no fim, para não sumir.
+List<int> opcoesDeCor(List<int> paleta, int atual) =>
+    paleta.contains(atual) ? paleta : [...paleta, atual];
 
 /// Alias de [iconeDe] para uso fora de widgets.
 IconData iconeDeChave(String? chave) => iconeDe(chave);

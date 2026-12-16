@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/formatadores/data.dart';
 import '../../core/widgets/valor_monetario.dart';
 import '../../data/derivados.dart';
+import '../../core/theme/cores_lastro.dart';
 
 /// Cartão "de verdade": gradiente na cor do cartão, fatura atual, limite usado.
 class CartaoVisual extends StatelessWidget {
@@ -16,8 +17,9 @@ class CartaoVisual extends StatelessWidget {
     final tema = Theme.of(context);
     final base = Color(resumo.cartao.cor);
     final escuro = Color.lerp(base, Colors.black, 0.45)!;
-    const texto = Colors.white;
-    final suave = Colors.white.withValues(alpha: 0.78);
+    // As cores de cartão são escuras e sóbrias: texto sempre em marfim.
+    const texto = PaletaLastro.marfim;
+    final suave = PaletaLastro.marfim.withValues(alpha: 0.78);
 
     return Opacity(
       opacity: resumo.cartao.ativo ? 1 : 0.6,
@@ -92,10 +94,10 @@ class CartaoVisual extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: resumo.percentualUsado,
                         minHeight: 6,
-                        backgroundColor: Colors.white.withValues(alpha: 0.22),
+                        backgroundColor: PaletaLastro.marfim.withValues(alpha: 0.22),
                         color: resumo.percentualUsado > 0.9
-                            ? const Color(0xFFFCA5A5)
-                            : Colors.white,
+                            ? CoresLastro.escuro.negativo
+                            : PaletaLastro.marfim,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -145,7 +147,7 @@ class _Duplo extends StatelessWidget {
           child: ValorMonetario(
             valor,
             estilo: const TextStyle(
-              color: Colors.white,
+              color: PaletaLastro.marfim,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
