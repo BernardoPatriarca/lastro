@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'auth_controller.dart';
+import 'login_page.dart';
 
 /// Primeira abertura: o dono define a senha e escolhe se ativa a biometria.
 class CriarSenhaPage extends ConsumerStatefulWidget {
@@ -55,7 +55,6 @@ class _CriarSenhaPageState extends ConsumerState<CriarSenhaPage> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final escuro = tema.brightness == Brightness.dark;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -69,21 +68,13 @@ class _CriarSenhaPageState extends ConsumerState<CriarSenhaPage> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: SvgPicture.asset(
-                        escuro
-                            ? 'assets/branding/lastro-logo-horizontal-escuro.svg'
-                            : 'assets/branding/lastro-logo-horizontal-claro.svg',
-                        width: 180,
-                        semanticsLabel: 'Lastro',
-                      ),
-                    ),
+                    const Center(child: MarcaLastro(mostrarFrase: false)),
                     const SizedBox(height: 28),
                     Text(
                       'Crie sua senha',
                       textAlign: TextAlign.center,
-                      style: tema.textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: tema.textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 8),
                     Text(

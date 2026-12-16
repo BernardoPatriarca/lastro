@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/cores_lastro.dart';
+
 import '../../core/formatadores/data.dart';
 import '../../core/formatadores/moeda.dart';
 import '../../core/router/app_router.dart';
@@ -120,9 +122,13 @@ class _Titulo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8, left: 4),
-        child: Text(texto,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+        child: Text(texto.toUpperCase(),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: context.coresLastro.textoApoio,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.8,
+                )),
       );
 }
 
@@ -141,7 +147,7 @@ class _Projecao extends StatelessWidget {
     final entradas = projecao.entries.toList();
     final maximo = entradas.fold<int>(0, (m, e) => e.value > m ? e.value : m);
     final total = entradas.fold<int>(0, (s, e) => s + e.value);
-    final cor = tema.colorScheme.secondary;
+    final cor = context.coresLastro.ouro;
 
     return Card(
       child: Padding(
@@ -206,7 +212,7 @@ class _Projecao extends StatelessWidget {
                             BarChartGroupData(x: i, barRods: [
                               BarChartRodData(
                                 toY: entradas[i].value.toDouble(),
-                                width: 14,
+                                width: 12,
                                 color: cor,
                                 borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
                               ),
@@ -275,7 +281,7 @@ class _CartaoCompromisso extends ConsumerWidget {
                     Expanded(
                       child: Text(c.descricao,
                           overflow: TextOverflow.ellipsis,
-                          style: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                          style: tema.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
                     ),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 150),
@@ -284,10 +290,10 @@ class _CartaoCompromisso extends ConsumerWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            ValorMonetario(c.valor,
-                                estilo: tema.textTheme.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w700)),
-                            Text(' /mês', style: tema.textTheme.bodySmall),
+                            ValorMonetario(c.valor, estilo: const TextStyle(fontSize: 15)),
+                            Text(' /mês',
+                                style: tema.textTheme.bodySmall
+                                    ?.copyWith(color: context.coresLastro.textoApoio)),
                           ],
                         ),
                       ),
@@ -302,7 +308,7 @@ class _CartaoCompromisso extends ConsumerWidget {
                       : parcelado
                           ? 'Parcelado · vence dia ${c.diaVencimento}'
                           : 'Recorrente, sem fim · vence dia ${c.diaVencimento}',
-                  style: tema.textTheme.bodySmall?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+                  style: tema.textTheme.bodySmall?.copyWith(color: context.coresLastro.textoApoio),
                 ),
                 if (parcelado) ...[
                   const SizedBox(height: 12),
@@ -317,6 +323,8 @@ class _CartaoCompromisso extends ConsumerWidget {
                           child: LinearProgressIndicator(
                             value: feitas / c.numeroParcelas!,
                             minHeight: 8,
+                            color: context.coresLastro.ouro,
+                            backgroundColor: context.coresLastro.superficieElevada,
                           ),
                         ),
                       ),
@@ -326,15 +334,16 @@ class _CartaoCompromisso extends ConsumerWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text('Restante: ${Moeda.formatar(restante!)}',
-                            style: tema.textTheme.bodySmall),
+                        child: Text(
+                            'Restante: ${Moeda.formatar(restante!, ocultar: ref.watch(ajustesProvider.select((a) => a.ocultarValores)))}',
+                            style: tema.textTheme.bodySmall?.copyWith(color: context.coresLastro.textoApoio)),
                       ),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
                           'Termina em ${FormatoData.mesAno(dataDeTermino(c.dataInicio, c.numeroParcelas!))}',
                           overflow: TextOverflow.ellipsis,
-                          style: tema.textTheme.bodySmall,
+                          style: tema.textTheme.bodySmall?.copyWith(color: context.coresLastro.textoApoio),
                         ),
                       ),
                     ],
@@ -364,11 +373,11 @@ class _CartaoReceita extends StatelessWidget {
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             title: Text(receita.descricao,
-                style: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                style: tema.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
             subtitle: Text('Prevista todo dia ${receita.diaPrevisto}${receita.ativa ? '' : ' · pausada'}'),
             trailing: ValorMonetario(receita.valorPrevisto,
                 colorirPorSinal: true,
-                estilo: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                estilo: const TextStyle(fontSize: 15)),
             onTap: () => context.push(Rotas.editarReceita(receita.id)),
           ),
         ),

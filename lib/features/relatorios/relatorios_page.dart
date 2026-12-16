@@ -84,7 +84,6 @@ class _Evolucao extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final cores = context.coresLastro;
     final maximo = pontos.fold<int>(
       0,
       (m, p) => [m, p.ganhos, p.gastos, p.investido].reduce((a, b) => a > b ? a : b),
@@ -125,9 +124,9 @@ class _Evolucao extends StatelessWidget {
                 style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             Row(children: [
-              legenda('Ganhos', cores.positivo, media((p) => p.ganhos)),
-              legenda('Gastos', cores.negativo, media((p) => p.gastos)),
-              legenda('Investido', tema.colorScheme.secondary, media((p) => p.investido)),
+              legenda('Ganhos', _corGanhos, media((p) => p.ganhos)),
+              legenda('Gastos', _corGastos, media((p) => p.gastos)),
+              legenda('Investido', _corInvestido, media((p) => p.investido)),
             ]),
             const SizedBox(height: 16),
             SizedBox(
@@ -189,9 +188,9 @@ class _Evolucao extends StatelessWidget {
                                   x: i,
                                   barsSpace: 3,
                                   barRods: [
-                                    _barra(pontos[i].ganhos, cores.positivo),
-                                    _barra(pontos[i].gastos, cores.negativo),
-                                    _barra(pontos[i].investido, tema.colorScheme.secondary),
+                                    _barra(pontos[i].ganhos, _corGanhos),
+                                    _barra(pontos[i].gastos, _corGastos),
+                                    _barra(pontos[i].investido, _corInvestido),
                                   ],
                                 ),
                             ],
@@ -224,8 +223,9 @@ class _FixosVariaveisCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final r = fixosVariaveis(lancs, fim: fim, meses: meses);
-    final corFixo = tema.colorScheme.primary;
-    final corVar = tema.colorScheme.tertiary;
+    // Fixos em ouro (o que já está comprometido), variáveis em azul-névoa.
+    final corFixo = PaletaLastro.categorias[0];
+    final corVar = PaletaLastro.categorias[2];
 
     return Card(
       child: Padding(
@@ -447,3 +447,10 @@ class _Variacao extends StatelessWidget {
     );
   }
 }
+
+// Cores da evolução mensal, da paleta das categorias: ganhos em sálvia,
+// gastos em azul-névoa e investimentos em ouro (as legendas trazem o nome,
+// então a cor não é a única informação).
+const _corGanhos = Color(0xFF7FB89A);
+const _corGastos = Color(0xFF7C9CC4);
+const _corInvestido = Color(0xFFD4AE63);

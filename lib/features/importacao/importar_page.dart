@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/cores_lastro.dart';
 import '../../core/router/app_router.dart';
 import '../../data/derivados.dart';
 import '../../data/providers.dart';
@@ -114,12 +115,12 @@ class _ImportarPageState extends ConsumerState<ImportarPage> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: tema.colorScheme.secondaryContainer.withValues(alpha: 0.5),
+              color: context.coresLastro.ouroSuave,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
               children: [
-                Icon(Icons.upload_file_rounded, size: 34, color: tema.colorScheme.secondary),
+                Icon(Icons.upload_file_outlined, size: 30, color: context.coresLastro.ouro),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(

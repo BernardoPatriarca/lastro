@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../categorias/seletor_categoria.dart';
+import '../../core/theme/cores_lastro.dart';
 import '../../core/router/app_router.dart';
 import '../../core/widgets/estado_vazio.dart';
 import '../../core/widgets/valor_monetario.dart';
@@ -86,9 +88,9 @@ class _CartaoConta extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tema = Theme.of(context);
     final icone = switch (conta.tipo) {
-      TipoConta.corrente => Icons.account_balance_rounded,
-      TipoConta.poupanca => Icons.savings_rounded,
-      TipoConta.carteira => Icons.account_balance_wallet_rounded,
+      TipoConta.corrente => Icons.account_balance_outlined,
+      TipoConta.poupanca => Icons.savings_outlined,
+      TipoConta.carteira => Icons.account_balance_wallet_outlined,
     };
     return Opacity(
       opacity: conta.ativa ? 1 : 0.55,
@@ -100,22 +102,14 @@ class _CartaoConta extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 4, 16),
             child: Row(
               children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: tema.colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(icone, color: tema.colorScheme.onPrimaryContainer),
-                ),
-                const SizedBox(width: 14),
+                IconeCategoria(icone: icone, cor: context.coresLastro.ouro),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(conta.nome,
-                          style: tema.textTheme.titleMedium
+                          style: tema.textTheme.bodyLarge
                               ?.copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
                       Text(
@@ -125,7 +119,7 @@ class _CartaoConta extends ConsumerWidget {
                           if (!conta.considerarNoCreditoSeguro) 'fora do crédito seguro',
                         ].join(' · '),
                         style: tema.textTheme.bodySmall?.copyWith(
-                            color: tema.colorScheme.onSurfaceVariant),
+                            color: context.coresLastro.textoApoio),
                       ),
                     ],
                   ),
@@ -142,8 +136,7 @@ class _CartaoConta extends ConsumerWidget {
                         saldo,
                         colorirPorSinal: saldo < 0,
                         negativoEmCoral: true,
-                        estilo: tema.textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        estilo: const TextStyle(fontSize: 15),
                       ),
                     ),
                   ),

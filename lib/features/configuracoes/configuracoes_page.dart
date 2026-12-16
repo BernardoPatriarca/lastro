@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/cores_lastro.dart';
 import '../../data/dados_ficticios.dart';
 import '../../data/manutencao.dart';
 import '../../data/providers.dart';
@@ -399,10 +400,11 @@ class _Secao extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
         child: Text(
-          texto,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.secondary,
+          texto.toUpperCase(),
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.8,
+                color: context.coresLastro.textoApoio,
               ),
         ),
       );

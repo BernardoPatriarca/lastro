@@ -156,3 +156,28 @@ Mesma ordem de cards de antes (seletor de mês, crédito seguro, alertas, saldo 
 **Resultado**: `flutter analyze` sem problemas; `flutter test` 317 passando. O `telas_estreitas_test` pegou um estouro no detalhe do investimento, já corrigido. Capturas: `capturas/etapa6-escuro.png`, `etapa6-claro.png`.
 
 **Conferir no celular**: cartões com cores claras escolhidas no cadastro (o texto é sempre marfim; as cores da paleta são todas escuras); a faixa de faturas com muitas faturas futuras.
+
+---
+
+## Etapa 7 — Demais telas
+
+**Feito**
+- **Login**:
+  - `MarcaLastro`: ícone do app de 84 px (SVG escuro/claro conforme o tema, copiados para `assets/branding/lastro-icone*.svg`), "Lastro" em Fraunces 34 e "Seu dinheiro, com lastro.".
+  - Campo de senha preenchido, "Entrar" de 52 e a linha "Bloqueia sozinho após N min em segundo plano", que lê a configuração de verdade.
+  - Com biometria ligada, aparece o **botão redondo de 64 px** "Entrar com biometria" embaixo, no lugar do antigo "Usar biometria". Ele faz a mesma coisa.
+- **Criar senha**: mesma marca (sem a frase) e título "Crie sua senha" mais discreto. Os campos e o fluxo continuam iguais.
+- **Mais**: itens agrupados em três cards com rótulo em caixa alta pequena (DINHEIRO: Contas, Compromissos, Orçamento, Relatórios; DADOS: Importar extrato, Categorias; APP: Configurações). Ícones de traço em ouro no quadradinho padrão e divisores de 1 px. Os destinos são os mesmos.
+- **Compromissos**: projeção de 12 meses em **barras ouro**; títulos de seção em caixa alta pequena; barra de progresso ouro; valores 15/700. Correção de passagem: "Restante: R$ X" agora respeita "ocultar valores".
+- **Relatórios**: ganhos em **sálvia**, gastos em **azul-névoa** e investimentos em **ouro**, tanto nas barras quanto nas legendas. Em fixos × variáveis, fixos em ouro e variáveis em névoa.
+- **Orçamento**: já usava positivo/alerta/negativo, que no tema novo são sálvia, laranja e coral; não precisou mudar.
+- **Contas**: ícone no quadradinho padrão em ouro, nome 16/600 e saldo 15/700 (coral com "−" se negativo).
+- **Importação**: o card de dica ficou em ouro suave. Mapeamento CSV e revisão já herdam o tema (campos, chips, checkboxes).
+- **Configurações**: títulos de seção em caixa alta pequena. O aviso de backup e o resto vêm do tema.
+- Categorias e regras: já estavam no padrão novo pelas Etapas 2 e 3 (ícones de traço com a cor da categoria); não mexi.
+
+**Observação**: na abertura a frio, o ícone SVG do login pode surgir uma fração de segundo depois do resto da tela (ele carrega de forma assíncrona). Não achei que valesse pré-carregar; se incomodar, dá para trocar por PNG pré-carregado.
+
+**Resultado**: `flutter analyze` sem problemas; `flutter test` 317 passando (inclui `telas_estreitas_test`). Capturas: `capturas/etapa7-escuro.png` (login, Mais, Compromissos, Relatórios, Contas e Configurações), `etapa7-claro-a.png` (login, Mais, Compromissos, Relatórios e Orçamento) e `etapa7-claro-b.png` (Contas, Categorias, Importar e Configurações).
+
+**Conferir no celular**: o botão de biometria no login (no emulador a biometria está desligada, então não aparece nas capturas).

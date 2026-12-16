@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../core/theme/tema.dart';
+import '../../core/theme/cores_lastro.dart';
 
 import '../../data/auth/servico_senha.dart';
 import '../../data/providers.dart';
@@ -91,7 +93,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final escuro = tema.brightness == Brightness.dark;
     final bio = ref.watch(ajustesProvider.select((a) => a.biometria));
     final bloqueado = _espera != null;
 
@@ -105,21 +106,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset(
-                    escuro
-                        ? 'assets/branding/lastro-logo-horizontal-escuro.svg'
-                        : 'assets/branding/lastro-logo-horizontal-claro.svg',
-                    width: 200,
-                    semanticsLabel: 'Lastro',
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Seu dinheiro, com lastro.',
-                    style: tema.textTheme.bodyLarge?.copyWith(
-                      color: tema.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 40),
+                  const MarcaLastro(),
+                  const SizedBox(height: 48),
                   TextField(
                     controller: _senha,
                     enabled: !bloqueado,
@@ -129,6 +117,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     enableSuggestions: false,
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _entrar(),
+                    style: const TextStyle(letterSpacing: 2),
                     decoration: InputDecoration(
                       labelText: 'Senha',
                       prefixIcon: const Icon(Icons.lock_outline_rounded),
@@ -170,18 +159,97 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           )
                         : const Text('Entrar'),
                   ),
-                  if (bio) ...[
-                    const SizedBox(height: 12),
-                    TextButton.icon(
-                      onPressed: bloqueado ? null : _biometria,
-                      icon: const Icon(Icons.fingerprint_rounded),
-                      label: const Text('Usar biometria'),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Bloqueia sozinho após ${ref.watch(ajustesProvider.select((a) => a.bloqueioMinutos))} min '
+                    'em segundo plano',
+                    textAlign: TextAlign.center,
+                    style: tema.textTheme.bodySmall?.copyWith(
+                      color: context.coresLastro.textoFraco,
                     ),
+                  ),
+                  if (bio) ...[
+                    const SizedBox(height: 40),
+                    _BotaoBiometria(onPressed: bloqueado ? null : _biometria),
                   ],
                 ],
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ícone do app (84 px), "Lastro" em Fraunces e a frase da marca.
+class MarcaLastro extends StatelessWidget {
+  const MarcaLastro({super.key, this.mostrarFrase = true});
+  final bool mostrarFrase;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final escuro = tema.brightness == Brightness.dark;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SvgPicture.asset(
+          escuro ? 'assets/branding/lastro-icone.svg' : 'assets/branding/lastro-icone-claro.svg',
+          width: 84,
+          height: 84,
+          excludeFromSemantics: true,
+        ),
+        const SizedBox(height: 18),
+        Text('Lastro', style: TemaLastro.estiloTitulo(tema.colorScheme.onSurface, tamanho: 34)),
+        if (mostrarFrase) ...[
+          const SizedBox(height: 4),
+          Text(
+            'Seu dinheiro, com lastro.',
+            textAlign: TextAlign.center,
+            style: tema.textTheme.bodyMedium?.copyWith(color: context.coresLastro.textoApoio),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Botão redondo de biometria, embaixo da tela.
+class _BotaoBiometria extends StatelessWidget {
+  const _BotaoBiometria({required this.onPressed});
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final cor = onPressed == null ? context.coresLastro.textoFraco : tema.colorScheme.primary;
+    return InkWell(
+      onTap: onPressed,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: tema.cardTheme.color,
+                border: tema.brightness == Brightness.light
+                    ? Border.all(color: context.coresLastro.borda)
+                    : null,
+              ),
+              child: Icon(Icons.fingerprint_rounded, size: 32, color: cor),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Entrar com biometria',
+              style: tema.textTheme.bodyMedium?.copyWith(color: cor, fontWeight: FontWeight.w600),
+            ),
+          ],
         ),
       ),
     );
