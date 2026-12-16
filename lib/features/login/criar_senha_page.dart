@@ -72,9 +72,9 @@ class _CriarSenhaPageState extends ConsumerState<CriarSenhaPage> {
                     Center(
                       child: SvgPicture.asset(
                         escuro
-                            ? 'assets/branding/lastro-logo-vertical-escuro.svg'
-                            : 'assets/branding/lastro-logo-vertical-claro.svg',
-                        width: 150,
+                            ? 'assets/branding/lastro-logo-horizontal-escuro.svg'
+                            : 'assets/branding/lastro-logo-horizontal-claro.svg',
+                        width: 180,
                         semanticsLabel: 'Lastro',
                       ),
                     ),

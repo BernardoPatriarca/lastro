@@ -36,6 +36,7 @@ dev_dependencies:
   flutter_native_splash: ^2.4.8
   drift_dev: ^2.35.2
   build_runner: ^2.17.1
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -57,11 +58,28 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
+    # Fraunces 600: só logo e títulos das telas (identidade "ouro e grafite").
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces-SemiBold.ttf
+          weight: 600
+
+# Ícone do app (gerado com: dart run flutter_launcher_icons).
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/branding/icone-1024.png
+  adaptive_icon_background: "#141310"
+  adaptive_icon_foreground: assets/branding/adaptive-foreground-1024.png
+  adaptive_icon_monochrome: assets/branding/adaptive-monochrome-1024.png
+  # As imagens 1024 já vêm com a margem da área segura: sem recuo extra.
+  adaptive_icon_foreground_inset: 0
 
 # Splash nativo (gerado com: dart run flutter_native_splash:create).
 flutter_native_splash:
-  color: "#0F766E"
+  color: "#0E0D0B"
   image: assets/branding/splash.png
   android_12:
-    color: "#0F766E"
+    color: "#0E0D0B"
+    icon_background_color: "#141310"
     image: assets/branding/splash-android12.png

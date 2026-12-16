@@ -107,9 +107,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 children: [
                   SvgPicture.asset(
                     escuro
-                        ? 'assets/branding/lastro-logo-vertical-escuro.svg'
-                        : 'assets/branding/lastro-logo-vertical-claro.svg',
-                    width: 190,
+                        ? 'assets/branding/lastro-logo-horizontal-escuro.svg'
+                        : 'assets/branding/lastro-logo-horizontal-claro.svg',
+                    width: 200,
                     semanticsLabel: 'Lastro',
                   ),
                   const SizedBox(height: 12),

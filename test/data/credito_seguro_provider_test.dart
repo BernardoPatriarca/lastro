@@ -76,7 +76,11 @@ void main() {
   test('spec: com boleto pendente de R\$ 250 e fixos ligados → R\$ −50', () async {
     await compraNoCartao(50000);
     await ServicoCompromisso(db).criarCompromisso(
-      descricao: 'Boleto', valor: 25000, tipo: TipoCompromisso.recorrente,
+      // Um boleto só (parcelado em 1x): com um recorrente, a ocorrência do
+      // mês seguinte também caberia antes do vencimento da fatura em alguns
+      // dias do mês, e o teste passaria a depender da data de hoje.
+      descricao: 'Boleto', valor: 25000, tipo: TipoCompromisso.parcelado,
+      numeroParcelas: 1,
       dataInicio: hoje, forma: FormaPagamento.boleto, contaId: contaId,
     );
     await carregar();

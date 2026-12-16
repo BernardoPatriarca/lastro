@@ -1,59 +1,51 @@
-# Lastro — identidade visual
+# Lastro — identidade visual ("ouro e grafite")
 
-Símbolo: um **"L" sólido** que funciona como base, com um **bloco turquesa** apoiado sobre ela. O bloco é o dinheiro já reservado em conta, sustentado pela base: a ideia de "lastro".
+"Lastro" é o que dá valor ao dinheiro, como o ouro guardado atrás da moeda. A marca é **ouro e grafite**: cores chapadas, muito respiro, sem degradê, sem brilho metálico, sem o verde-água antigo. Visão geral em `marca.png` (o guia completo e as telas estão em `design/mockups/`).
 
-## Cores
+## Símbolo e nome
 
-| Papel | Hex |
-|---|---|
-| Primária (verde-petróleo) | `#0F766E` |
-| Primária escura (gradiente do ícone) | `#0A4F4A` |
-| Destaque no fundo escuro | `#5EEAD4` |
-| Destaque no fundo claro | `#14B8A6` |
-| Texto escuro / fundo escuro | `#0B1215` |
-| Fundo claro | `#F6F8F8` |
+- **Símbolo**: um "L" cuja base é um lingote de ouro (duas faces chapadas). Haste marfim no fundo escuro, grafite no fundo claro: o dinheiro do dia a dia apoiado numa reserva real.
+- **Nome**: "Lastro" em **Fraunces 600**, já convertido em curvas nos SVGs (não precisa da fonte para exibir).
+- Tamanhos mínimos: ícone 20 px; assinatura 24 px de altura. Abaixo disso, só o ícone.
+- Não fazer: degradê, brilho metálico, sombra, contorno, girar o lingote ou trocar o ouro por amarelo puro.
 
-Fonte do logotipo: **Inter SemiBold** (já convertida em curvas nos SVGs, não precisa instalar).
+## Cores principais
+
+| Papel | Escuro (padrão) | Claro |
+|---|---|---|
+| Primária (marca, ação) | `#D4AE63` ouro | `#8C6A24` ouro escuro |
+| Fundo | `#0E0D0B` | `#F6F3EC` |
+| Card | `#171613` | `#FFFFFF` |
+| Texto | `#F3EEE3` marfim | `#1A1712` |
+| Texto de apoio | `#A39C8E` | `#6B6455` |
+| Positivo / negativo / alerta | `#6FCF97` / `#F08A7A` / `#F2994A` | `#1E8A55` / `#C8473A` / `#B8641A` |
+| Grafite (fundo do ícone) | `#141310` | `#141310` |
+
+A tabela completa (ColorScheme e componentes) está em `design/tokens/esquema-cores.md`; no código, em `lib/core/theme/cores_lastro.dart`.
+
+## Tipografia
+
+- **Fraunces 600** (`fonts/`, licença OFL): logo e título das telas. Nada além disso.
+- **Inter** (já em `assets/fonts/`): todo o resto, com números tabulares nos valores.
 
 ## Pastas
 
-- `svg/` — originais vetoriais: ícone do app (quadrado e redondo), símbolo (colorido, branco, monocromático), logo horizontal e vertical (fundo claro e escuro) e as camadas do ícone adaptativo.
-- `android/app/src/main/res/` — **pronto para copiar por cima** da pasta `android/app/src/main/res/` do projeto Flutter:
-  - `mipmap-*/ic_launcher.png` e `ic_launcher_round.png` (48 a 192 px)
-  - `mipmap-*/ic_launcher_foreground|background|monochrome.png` (camadas do ícone adaptativo, 108 a 432 px)
-  - `mipmap-anydpi-v26/` — XML do ícone adaptativo, incluindo o ícone **temático do Android 13+** (monochrome)
-  - `drawable-*/ic_notificacao.png` — silhueta branca para notificações (V2)
-- `flutter/assets/branding/` — para colocar em `assets/branding/` do projeto: logos SVG para usar no app, símbolo em PNG @1x/@2x/@3x, ícone 1024, camadas do adaptativo em 1024 e imagens de splash.
-- `outros/` — ícone 512 para a Play Store, ícone 1024, logos em PNG grande e feature graphic 1024×500.
-- `previa.png` — visão geral.
+- `logo/` — SVGs: ícone (escuro e claro), símbolo (haste grafite, haste marfim, monocromático e a silhueta branca usada na notificação), assinatura (ícone + nome, tema claro e escuro) e só o nome.
+- `app-icon/` — ícone do Android em 1024 (sem cantos: o Android aplica a máscara), camadas do ícone adaptativo (frente, fundo `#141310`, monocromático do Android 13+), ícone 512 da Play Store e imagem de destaque 1024×500.
+  - `app-icon/branding/` — é o conteúdo de `assets/branding/` do app (logos horizontais em SVG, símbolo em PNG @1x/@2x/@3x, ícone e camadas 1024, imagens da splash).
+  - `app-icon/notificacao/` — `ic_notificacao.png` (silhueta branca) por densidade, já copiado para `android/app/src/main/res/drawable-*`.
+- `fonts/` — Fraunces SemiBold e licença.
+- `marca.png` — prévia do guia da marca.
 
-## Como aplicar no projeto Flutter
+## Como aplicar no projeto
 
-**Opção A — copiar direto (mais simples):** copie a pasta `android/` deste pacote por cima da raiz do projeto, aceitando substituir os `ic_launcher`. Pronto.
+Tudo é gerado a partir de `assets/branding/` pelos pacotes configurados no `pubspec.yaml`:
 
-**Opção B — via `flutter_launcher_icons`** (regera tudo a partir das imagens 1024), no `pubspec.yaml`:
-
-```yaml
-dev_dependencies:
-  flutter_launcher_icons: ^0.14.0
-  flutter_native_splash: ^2.4.0
-
-flutter_launcher_icons:
-  android: true
-  ios: false
-  image_path: assets/branding/icone-1024.png
-  adaptive_icon_background: "#0F766E"
-  adaptive_icon_foreground: assets/branding/adaptive-foreground-1024.png
-  adaptive_icon_monochrome: assets/branding/adaptive-monochrome-1024.png
-
-flutter_native_splash:
-  color: "#0F766E"
-  image: assets/branding/splash.png
-  android_12:
-    color: "#0F766E"
-    image: assets/branding/splash-android12.png
+```bash
+dart run flutter_launcher_icons      # ícone (mipmaps + mipmap-anydpi-v26 adaptativo e temático)
+dart run flutter_native_splash:create  # splash (fundo #0E0D0B; Android 12+ com círculo #141310)
 ```
 
-Depois: `dart run flutter_launcher_icons` e `dart run flutter_native_splash:create`.
+As camadas do ícone adaptativo já vêm com a margem da área segura, por isso o `pubspec.yaml` usa `adaptive_icon_foreground_inset: 0`.
 
-**Logos dentro do app:** para usar os SVGs em telas (login, "sobre"), adicione o pacote `flutter_svg` e declare `assets/branding/` no `pubspec.yaml`. Como esses pacotes não estão na lista do `CLAUDE.md`, avise o Claude Code que eles estão liberados.
+No app, o login e a criação de senha usam `lastro-logo-horizontal-claro.svg` no tema claro e `lastro-logo-horizontal-escuro.svg` no escuro (via `flutter_svg`).
