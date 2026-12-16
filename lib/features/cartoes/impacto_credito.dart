@@ -78,21 +78,33 @@ class ImpactoCredito extends ConsumerWidget {
       ComportamentoEstouro.avisar => 'Você não terá dinheiro para pagar essa fatura.',
     };
 
+    final fundo = impacto.estoura ? cores.negativoSuave : cores.positivoSuave;
+
+    // Card com ícone: verde quando sobra, coral quando estoura.
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
       decoration: BoxDecoration(
-        color: cor.withValues(alpha: 0.12),
+        color: fundo,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: cor.withValues(alpha: 0.4)),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(impacto.estoura ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
-              color: cor),
-          const SizedBox(width: 10),
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: cor.withValues(alpha: 0.16),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              impacto.estoura ? Icons.warning_amber_rounded : Icons.check_rounded,
+              color: cor,
+              size: 19,
+            ),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,11 +119,13 @@ class ImpactoCredito extends ConsumerWidget {
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                if (impacto.estoura)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(aviso, style: tema.textTheme.bodySmall),
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    impacto.estoura ? aviso : 'no crédito seguro.',
+                    style: tema.textTheme.bodySmall?.copyWith(color: cores.textoApoio),
                   ),
+                ),
               ],
             ),
           ),

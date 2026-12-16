@@ -44,7 +44,9 @@ class LancamentoTile extends ConsumerWidget {
     final valor = valorExibido(l);
     return ListTile(
       onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      minLeadingWidth: 40,
+      horizontalTitleGap: 12,
       leading: categoria != null
           ? IconeCategoria(categoria: categoria)
           : IconeCategoria(icone: iconeDoTipo(l.tipo)),
@@ -54,13 +56,13 @@ class LancamentoTile extends ConsumerWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: tema.textTheme.bodySmall
-            ?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+            ?.copyWith(fontSize: 12, color: tema.colorScheme.onSurfaceVariant),
       ),
       trailing: ValorMonetario(
         valor,
         colorirPorSinal: !ehNeutro(l),
         mostrarMais: !ehNeutro(l),
-        estilo: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+        estilo: const TextStyle(fontSize: 14),
       ),
     );
   }

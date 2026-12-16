@@ -5,12 +5,15 @@ import '../../core/formatadores/data.dart';
 import '../../core/formatadores/moeda.dart';
 import '../../core/theme/cores_lastro.dart';
 import '../../core/widgets/campo_valor.dart';
+import '../../core/widgets/chip_status.dart';
+import '../../core/widgets/lista_em_card.dart';
 import '../../core/widgets/valor_monetario.dart';
 import '../../data/banco.dart';
 import '../../data/derivados.dart';
 import '../../data/servicos/servico_cartao.dart';
 import '../../data/servicos/servicos.dart';
 import '../../domain/datas.dart';
+import '../categorias/seletor_categoria.dart';
 import 'lancamento_acoes.dart';
 import 'linha_conta.dart';
 
@@ -35,8 +38,6 @@ class _PendentesSecaoState extends ConsumerState<PendentesSecao> {
     final receitas = ref.watch(receitasPendentesProvider);
     final total = ocorrencias.length + receitas.length;
     if (total == 0) return const SizedBox.shrink();
-    final tema = Theme.of(context);
-
     // Receitas primeiro (dinheiro entrando), depois as contas por vencimento.
     final linhas = <Widget>[
       for (final r in receitas) _LinhaReceita(receita: r),
@@ -45,28 +46,19 @@ class _PendentesSecaoState extends ConsumerState<PendentesSecao> {
     final mostradas = _todas ? linhas : linhas.take(PendentesSecao.visiveis).toList();
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Card(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-              child: Row(
-                children: [
-                  Icon(Icons.pending_actions_rounded, color: tema.colorScheme.secondary),
-                  const SizedBox(width: 8),
-                  Text('Pendentes',
-                      style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(width: 8),
-                  Badge(label: Text('$total')),
-                ],
-              ),
+            CabecalhoCard(
+              'Pendentes',
+              direita: ChipStatus('$total', tom: TomStatus.ouro),
             ),
-            ...mostradas,
+            ...comDivisores(mostradas),
             if (total > PendentesSecao.visiveis)
-              Align(
-                alignment: Alignment.centerLeft,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
                 child: TextButton.icon(
                   onPressed: () => setState(() => _todas = !_todas),
                   icon: Icon(_todas ? Icons.expand_less_rounded : Icons.expand_more_rounded),
@@ -76,7 +68,7 @@ class _PendentesSecaoState extends ConsumerState<PendentesSecao> {
                 ),
               )
             else
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
           ],
         ),
       ),
@@ -90,7 +82,6 @@ class _LinhaOcorrencia extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tema = Theme.of(context);
     final c = ref.watch(compromissosPorIdProvider)[ocorrencia.compromissoId];
     if (c == null) return const SizedBox.shrink();
     final hoje = soData(DateTime.now());
@@ -101,15 +92,16 @@ class _LinhaOcorrencia extends ConsumerWidget {
         : ' (${ocorrencia.numeroParcela}/${c.numeroParcelas})';
 
     return LinhaConta(
-      leading: Icon(Icons.receipt_long_rounded,
-          color: atrasada ? context.coresLastro.negativo : tema.colorScheme.onSurfaceVariant),
+      leading: IconeCategoria(
+        icone: Icons.receipt_long_outlined,
+        cor: atrasada ? context.coresLastro.negativo : null,
+      ),
       titulo: '${c.descricao}$sufixo',
       subtitulo: atrasada
           ? 'Venceu ${FormatoData.dia(ocorrencia.dataVencimento).substring(0, 5)} · $dias ${dias == 1 ? 'dia' : 'dias'} de atraso'
           : 'Vence ${FormatoData.dia(ocorrencia.dataVencimento)}',
       corSubtitulo: atrasada ? context.coresLastro.negativo : null,
-      valor: ValorMonetario(ocorrencia.valor,
-          estilo: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+      valor: ValorMonetario(ocorrencia.valor, estilo: const TextStyle(fontSize: 14)),
       acao: 'Pagar',
       onAcao: () => _pagar(context, ref, c, ajustar: false),
       onTap: () => _pagar(context, ref, c, ajustar: true),
@@ -150,14 +142,15 @@ class _LinhaReceita extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tema = Theme.of(context);
     return LinhaConta(
-      leading: Icon(Icons.south_west_rounded, color: context.coresLastro.positivo),
+      leading: IconeCategoria(
+        icone: Icons.south_west_rounded,
+        cor: context.coresLastro.positivo,
+      ),
       titulo: receita.descricao,
       subtitulo: 'Prevista para o dia ${receita.diaPrevisto}',
       valor: ValorMonetario(receita.valorPrevisto,
-          colorirPorSinal: true,
-          estilo: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          colorirPorSinal: true, estilo: const TextStyle(fontSize: 14)),
       acao: 'Receber',
       onAcao: () => _confirmar(context, ref, ajustar: false),
       onTap: () => _confirmar(context, ref, ajustar: true),

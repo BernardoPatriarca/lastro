@@ -94,3 +94,34 @@ Mesma ordem de cards de antes (seletor de mês, crédito seguro, alertas, saldo 
 **Resultado**: `flutter analyze` sem problemas; `flutter test` 317 passando (inclui `telas_estreitas_test`, que pegou o rodapé "Próximas faturas" estourando em 320 dp com fonte 1,3x — corrigido dividindo a linha 2:3). Capturas: `capturas/etapa4-inicio-escuro.png`, `etapa4-inicio-claro.png`.
 
 **Conferir no celular**: card do crédito seguro com valor negativo (coral) e no tema claro; legibilidade da legenda do anel com muitas categorias.
+
+---
+
+## Etapa 5 — Lançamentos e lançamento rápido
+
+**Feito — Lançamentos**
+- `TituloTela` com o botão de filtros como ação quadrada (com bolinha quando há filtro ativo). Busca sempre visível, em campo preenchido raio 14.
+- Filtros em **chips roláveis**: o primeiro mostra o mês (abre uma folha com o `SeletorMes`); "Gastos", "Ganhos" e "Crédito" ligam/desligam o filtro com um toque; filtros de forma, categoria, conta e cartão ativos aparecem como chips com "×"; "Mais filtros" abre a mesma folha completa de antes.
+- Resumo do período (Ganhos / Gastos) em dois cards.
+- **Pendentes** num card com `CabecalhoCard`, chip ouro com a contagem, linhas com `IconeCategoria` e ação em texto ouro ("Pagar", "Confirmar").
+- Grupos por dia com cabeçalho em caixa alta pequena ("HOJE, 16 DEZ", "SÁB, 19 DEZ") e total do dia à direita; os itens do dia ficam dentro de um card, com divisores de 1 px. Arrastar para excluir (com confirmação) e tocar para editar continuam iguais.
+
+**Feito — Lançamento rápido**
+- Título "Novo lançamento" centralizado em Fraunces 22; abas Gasto/Ganho/Transf. no controle segmentado.
+- **Valor enorme** (46/700) com "R$" menor colado ao número e o conjunto centralizado (o campo mede a largura do texto a cada tecla). A mensagem "Informe um valor maior que zero" aparece centralizada embaixo.
+- Quando é crédito, aparece embaixo do valor a linha "3x de R$ 150,00 no crédito" (ou "à vista no crédito" / "por mês, no crédito" no gasto fixo).
+- Chips de categoria com ícone (já eram, mais usadas primeiro); chips de forma de pagamento ganharam ícone.
+- **Impacto no crédito seguro** virou card com ícone em círculo: fundo verde suave com "Depois dessa compra sobra R$ X / no crédito seguro.", ou coral suave com "Fica R$ X acima do seu saldo" e o aviso do comportamento configurado.
+- Transferência: **De** e **Para** lado a lado.
+- Avisos internos ("Lançamento gerado pelo app…", "Você ainda não tem um cartão") em ouro suave.
+- Botão Salvar 52/raio 16 (tema). "Gasto fixo" e "Repetir todo mês" no mesmo lugar e com o mesmo comportamento.
+
+**Diferenças em relação ao mockup (de propósito)**
+- **Forma de pagamento continua em chips**, não num campo "Forma" ao lado do cartão: é um toque só para trocar, e os testes de fluxo dependem dos chips. Cartão e parcelas ficam embaixo.
+- **Teclado numérico**: o app usa o teclado numérico do sistema (comportamento de hoje), então as teclas não podem ganhar a cor `superficieElevada` sem trocar por um teclado próprio — isso mudaria o comportamento, então não fiz.
+
+**Resultado**: `flutter analyze` sem problemas; `flutter test` 317 passando (inclui `telas_estreitas_test`). Capturas: `capturas/etapa5-escuro.png`, `etapa5-claro.png`.
+
+**Conferir no celular**: digitar valores grandes (ex.: 1.234.567,89) e ver o "R$" acompanhar; transferência com nomes de conta compridos lado a lado.
+
+> Obs.: no emulador, para testar, salvei uma compra fictícia de R$ 450 no "Cartão Demo" (só nos dados fictícios do emulador, nada no seu celular).

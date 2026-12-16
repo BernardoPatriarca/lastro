@@ -2,16 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/formatadores/data.dart';
+import '../../core/theme/cores_lastro.dart';
 import '../../core/widgets/estado_vazio.dart';
+import '../../core/widgets/lista_em_card.dart';
 import '../../core/widgets/seletor_mes.dart';
 import '../../core/widgets/valor_monetario.dart';
 import '../../data/banco.dart';
 import '../../data/derivados.dart';
 import '../../domain/datas.dart';
+import '../../domain/enums.dart';
+import 'lancamento_util.dart';
 import 'filtro_lancamentos.dart';
 import 'filtros_sheet.dart';
 import 'lancamento_acoes.dart';
-import 'lancamento_util.dart';
 import 'pendentes_secao.dart';
 import '../../core/widgets/titulo_tela.dart';
 
@@ -40,9 +44,18 @@ List<Object> agruparPorDia(List<Lancamento> lancs) {
   return saida;
 }
 
-final _entradasProvider = Provider<List<Object>>(
-  (ref) => agruparPorDia(ref.watch(lancamentosFiltradosProvider)),
-);
+/// Grupos do dia (cabeçalho + lançamentos), montados de [agruparPorDia].
+final _gruposProvider = Provider<List<(_CabecalhoDia, List<Lancamento>)>>((ref) {
+  final grupos = <(_CabecalhoDia, List<Lancamento>)>[];
+  for (final e in agruparPorDia(ref.watch(lancamentosFiltradosProvider))) {
+    if (e is _CabecalhoDia) {
+      grupos.add((e, <Lancamento>[]));
+    } else {
+      grupos.last.$2.add(e as Lancamento);
+    }
+  }
+  return grupos;
+});
 
 class LancamentosPage extends ConsumerStatefulWidget {
   const LancamentosPage({super.key});
@@ -52,8 +65,7 @@ class LancamentosPage extends ConsumerStatefulWidget {
 }
 
 class _LancamentosPageState extends ConsumerState<LancamentosPage> {
-  bool _buscando = false;
-  final _busca = TextEditingController();
+  late final _busca = TextEditingController(text: ref.read(filtroLancamentosProvider).busca);
 
   @override
   void dispose() {
@@ -64,75 +76,70 @@ class _LancamentosPageState extends ConsumerState<LancamentosPage> {
   @override
   Widget build(BuildContext context) {
     final filtro = ref.watch(filtroLancamentosProvider);
-    final entradas = ref.watch(_entradasProvider);
+    final grupos = ref.watch(_gruposProvider);
     final totais = ref.watch(totaisDoMesProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 68,
-        title: _buscando
-            ? TextField(
-                controller: _busca,
-                autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: 'Buscar por descrição',
-                  border: InputBorder.none,
-                  filled: false,
-                ),
-                onChanged: ref.read(filtroLancamentosProvider.notifier).busca,
-              )
-            : const TituloTela('Lançamentos'),
+      appBar: TituloTela.appBar(
+        'Lançamentos',
         actions: [
-          IconButton(
-            tooltip: _buscando ? 'Fechar busca' : 'Buscar',
-            icon: Icon(_buscando ? Icons.close_rounded : Icons.search_rounded),
-            onPressed: () {
-              setState(() => _buscando = !_buscando);
-              if (!_buscando) {
-                _busca.clear();
-                ref.read(filtroLancamentosProvider.notifier).busca('');
-              }
-            },
-          ),
-          IconButton(
+          AcaoTitulo(
             tooltip: 'Filtros',
+            icone: Icons.tune_rounded,
+            badge: filtro.quantidade,
             onPressed: () => abrirFiltros(context, ref),
-            icon: Badge(
-              isLabelVisible: filtro.quantidade > 0,
-              label: Text('${filtro.quantidade}'),
-              child: const Icon(Icons.tune_rounded),
-            ),
           ),
         ],
       ),
       body: CustomScrollView(
         slivers: [
-          const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: SeletorMes(),
-            ),
-          ),
+          // Busca por descrição, sempre à mão.
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+              child: TextField(
+                controller: _busca,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: 'Buscar por descrição',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  isDense: true,
+                  suffixIcon: filtro.busca.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Limpar busca',
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () {
+                            _busca.clear();
+                            ref.read(filtroLancamentosProvider.notifier).busca('');
+                          },
+                        ),
+                ),
+                onChanged: ref.read(filtroLancamentosProvider.notifier).busca,
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: ChipsFiltro()),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
               child: Row(
                 children: [
                   _Resumo('Ganhos', totais.ganhos, positivo: true),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   _Resumo('Gastos', totais.gastos, positivo: false),
                 ],
               ),
             ),
           ),
           const SliverToBoxAdapter(child: PendentesSecao()),
-          if (entradas.isEmpty)
+          if (grupos.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
               child: EstadoVazio(
                 icone: filtro.ativo
                     ? Icons.search_off_rounded
-                    : Icons.receipt_long_rounded,
+                    : Icons.receipt_long_outlined,
                 titulo: filtro.ativo
                     ? 'Nada encontrado com esses filtros'
                     : 'Nenhum lançamento neste mês',
@@ -143,19 +150,200 @@ class _LancamentosPageState extends ConsumerState<LancamentosPage> {
             )
           else
             SliverList.builder(
-              itemCount: entradas.length,
+              itemCount: grupos.length,
               itemBuilder: (context, i) {
-                final e = entradas[i];
-                if (e is _CabecalhoDia) return _Cabecalho(e);
-                final l = e as Lancamento;
-                return LinhaLancamentoDispensavel(
-                  key: ValueKey(l.id),
-                  lancamento: l,
+                final (dia, lancs) = grupos[i];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Cabecalho(dia),
+                      Card(
+                        child: Column(
+                          children: comDivisores([
+                            for (final l in lancs)
+                              LinhaLancamentoDispensavel(
+                                key: ValueKey(l.id),
+                                lancamento: l,
+                              ),
+                          ]),
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               },
             ),
           const SliverToBoxAdapter(child: SizedBox(height: 96)),
         ],
+      ),
+    );
+  }
+}
+
+/// Filtros como chips roláveis. O primeiro mostra o mês (toque para trocar);
+/// os outros ligam/desligam atalhos do filtro (gastos, ganhos, crédito) e
+/// mostram os filtros escolhidos na folha (categoria, conta, cartão).
+class ChipsFiltro extends ConsumerWidget {
+  const ChipsFiltro({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final f = ref.watch(filtroLancamentosProvider);
+    final ctl = ref.read(filtroLancamentosProvider.notifier);
+    final mes = ref.watch(mesSelecionadoProvider);
+    final categorias = ref.watch(categoriasPorIdProvider);
+    final contas = ref.watch(contasPorIdProvider);
+    final cartoes = ref.watch(cartoesPorIdProvider);
+
+    void alternarTipo(TipoLancamento t) {
+      final tipos = {...f.tipos};
+      tipos.contains(t) ? tipos.remove(t) : tipos.add(t);
+      ctl.definir(f.copiar(tipos: tipos));
+    }
+
+    final nomeMes = DateFormat('MMMM', 'pt_BR').format(mes.primeiroDia);
+    final chips = <Widget>[
+      _Chip(
+        rotulo: nomeMes[0].toUpperCase() + nomeMes.substring(1) +
+            (mes.primeiroDia.year == DateTime.now().year ? '' : ' ${mes.primeiroDia.year}'),
+        selecionado: true,
+        icone: Icons.expand_more_rounded,
+        onTap: () => _escolherMes(context),
+      ),
+      _Chip(
+        rotulo: 'Gastos',
+        selecionado: f.tipos.contains(TipoLancamento.gasto),
+        onTap: () => alternarTipo(TipoLancamento.gasto),
+      ),
+      _Chip(
+        rotulo: 'Ganhos',
+        selecionado: f.tipos.contains(TipoLancamento.ganho),
+        onTap: () => alternarTipo(TipoLancamento.ganho),
+      ),
+      _Chip(
+        rotulo: 'Crédito',
+        selecionado: f.forma == FormaPagamento.credito,
+        onTap: () => ctl.definir(f.copiar(
+          forma: () => f.forma == FormaPagamento.credito ? null : FormaPagamento.credito,
+        )),
+      ),
+      if (f.forma != null && f.forma != FormaPagamento.credito)
+        _Chip(
+          rotulo: f.forma!.rotulo,
+          selecionado: true,
+          icone: Icons.close_rounded,
+          onTap: () => ctl.definir(f.copiar(forma: () => null)),
+        ),
+      if (f.categoriaId != null)
+        _Chip(
+          rotulo: categorias[f.categoriaId]?.nome ?? 'Categoria',
+          selecionado: true,
+          icone: Icons.close_rounded,
+          onTap: () => ctl.definir(f.copiar(categoriaId: () => null)),
+        ),
+      if (f.contaId != null)
+        _Chip(
+          rotulo: contas[f.contaId]?.nome ?? 'Conta',
+          selecionado: true,
+          icone: Icons.close_rounded,
+          onTap: () => ctl.definir(f.copiar(contaId: () => null)),
+        ),
+      if (f.cartaoId != null)
+        _Chip(
+          rotulo: cartoes[f.cartaoId]?.nome ?? 'Cartão',
+          selecionado: true,
+          icone: Icons.close_rounded,
+          onTap: () => ctl.definir(f.copiar(cartaoId: () => null)),
+        ),
+      _Chip(
+        rotulo: 'Mais filtros',
+        selecionado: false,
+        icone: Icons.tune_rounded,
+        onTap: () => abrirFiltros(context, ref),
+      ),
+    ];
+
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: chips.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (_, i) => Center(child: chips[i]),
+      ),
+    );
+  }
+
+  /// Folha com o seletor de mês (setas e "voltar ao mês atual").
+  void _escolherMes(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Mês',
+                  style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              const SeletorMes(),
+              Text('Toque no nome do mês para voltar ao mês atual.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(ctx).textTheme.bodySmall
+                      ?.copyWith(color: ctx.coresLastro.textoApoio)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Chip de filtro: ouro suave quando ligado.
+class _Chip extends StatelessWidget {
+  const _Chip({required this.rotulo, required this.selecionado, required this.onTap, this.icone});
+  final String rotulo;
+  final bool selecionado;
+  final VoidCallback onTap;
+  final IconData? icone;
+
+  @override
+  Widget build(BuildContext context) {
+    final esquema = Theme.of(context).colorScheme;
+    final cores = context.coresLastro;
+    final frente = selecionado ? esquema.onPrimaryContainer : esquema.onSurface;
+    return Material(
+      color: selecionado ? esquema.primaryContainer : esquema.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: selecionado ? Colors.transparent : cores.borda),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(rotulo,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: selecionado ? FontWeight.w600 : FontWeight.w500,
+                    color: frente,
+                  )),
+              if (icone != null) ...[
+                const SizedBox(width: 4),
+                Icon(icone, size: 16, color: frente),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -171,26 +359,27 @@ class _Resumo extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: tema.colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(rotulo,
-                style: tema.textTheme.labelMedium
-                    ?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
-            const SizedBox(height: 2),
-            ValorMonetario(
-              positivo ? valor : -valor,
-              colorirPorSinal: valor != 0,
-              mostrarMais: true,
-              estilo: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-            ),
-          ],
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(rotulo,
+                  style: tema.textTheme.bodySmall?.copyWith(color: context.coresLastro.textoApoio)),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ValorMonetario(
+                  positivo ? valor : -valor,
+                  colorirPorSinal: valor != 0,
+                  mostrarMais: true,
+                  estilo: const TextStyle(fontSize: 15),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -201,34 +390,43 @@ class _Cabecalho extends StatelessWidget {
   const _Cabecalho(this.dia);
   final _CabecalhoDia dia;
 
+  /// "HOJE, 16 DEZ", "ONTEM, 15 DEZ", "SEG, 14 DEZ".
   static String rotuloDia(DateTime d) {
     final hoje = soData(DateTime.now());
-    if (mesmoDia(d, hoje)) return 'Hoje';
-    if (mesmoDia(d, hoje.subtract(const Duration(days: 1)))) return 'Ontem';
-    final t = DateFormat("EEEE, dd 'de' MMMM", 'pt_BR').format(d);
-    return t[0].toUpperCase() + t.substring(1);
+    final String prefixo;
+    if (mesmoDia(d, hoje)) {
+      prefixo = 'Hoje';
+    } else if (mesmoDia(d, hoje.subtract(const Duration(days: 1)))) {
+      prefixo = 'Ontem';
+    } else {
+      prefixo = DateFormat('EEE', 'pt_BR').format(d).replaceAll('.', '');
+    }
+    return '$prefixo, ${FormatoData.diaMesCurto(d)}'.toUpperCase();
   }
 
   @override
   Widget build(BuildContext context) {
-    final tema = Theme.of(context);
+    final cores = context.coresLastro;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+      padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
       child: Row(
         children: [
           Expanded(
             child: Text(
               rotuloDia(dia.data),
-              style: tema.textTheme.labelLarge
-                  ?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.6,
+                color: cores.textoApoio,
+              ),
             ),
           ),
           if (dia.total != 0)
             ValorMonetario(
               dia.total,
-              colorirPorSinal: true,
               mostrarMais: true,
-              estilo: tema.textTheme.labelMedium,
+              estilo: TextStyle(fontSize: 12, color: cores.textoApoio),
             ),
         ],
       ),

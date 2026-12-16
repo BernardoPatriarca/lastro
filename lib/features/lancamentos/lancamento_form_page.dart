@@ -7,6 +7,7 @@ import '../../core/formatadores/data.dart';
 import '../../core/formatadores/moeda.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/cores_lastro.dart';
+import '../../core/theme/tema.dart';
 import '../../core/widgets/campo_valor.dart';
 import '../../data/banco.dart';
 import '../../data/derivados.dart';
@@ -459,7 +460,11 @@ class _LancamentoFormPageState extends ConsumerState<LancamentoFormPage> {
           icon: const Icon(Icons.close_rounded),
           onPressed: () => context.pop(),
         ),
-        title: Text(_edicao ? 'Editar lançamento' : 'Novo lançamento'),
+        centerTitle: true,
+        title: Text(
+          _edicao ? 'Editar lançamento' : 'Novo lançamento',
+          style: TemaLastro.estiloTitulo(tema.colorScheme.onSurface, tamanho: 22),
+        ),
       ),
       body: _carregando
           ? const Center(child: CircularProgressIndicator())
@@ -521,6 +526,11 @@ class _LancamentoFormPageState extends ConsumerState<LancamentoFormPage> {
                                     : null,
                               ),
                             ),
+                          ),
+                          if (_credito && !_restrito) _LinhaCredito(
+                            valor: _valor,
+                            parcelas: _fixo ? 1 : _parcelasEfetivas,
+                            fixo: _fixo,
                           ),
                           if (_compra != null && _original != null)
                             Padding(
@@ -723,6 +733,7 @@ class _LancamentoFormPageState extends ConsumerState<LancamentoFormPage> {
                 // entra: ele já nasceu como débito/pix/etc.
                 if (f != FormaPagamento.credito || !_edicao)
                   ChoiceChip(
+                    avatar: Icon(_iconeForma(f), size: 18),
                     label: Text(f.rotulo),
                     selected: _forma == f,
                     showCheckmark: false,
@@ -733,33 +744,52 @@ class _LancamentoFormPageState extends ConsumerState<LancamentoFormPage> {
         ),
       ],
       const SizedBox(height: 20),
-      if (_credito || _editandoCredito) ..._camposCredito() else
-      _Secao(
-        _tipo == TipoLancamento.transferencia
-            ? 'De (conta de origem)'
-            : _tipo == TipoLancamento.resgate
-                ? 'Para (conta que recebe)'
-                : _tipo == TipoLancamento.aporte
-                    ? 'Sai da conta'
-                    : 'Conta',
-        child: _SeletorConta(
-          contas: contas,
-          selecionada: contaId,
-          onSelecionar: (id) => setState(() => _contaId = id),
-        ),
-      ),
-      if (_tipo == TipoLancamento.transferencia) ...[
-        const SizedBox(height: 20),
+      if (_credito || _editandoCredito)
+        ..._camposCredito()
+      else if (_tipo == TipoLancamento.transferencia)
+        // Origem e destino lado a lado, como no desenho.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _Secao(
+                'De',
+                child: _SeletorConta(
+                  contas: contas,
+                  selecionada: contaId,
+                  onSelecionar: (id) => setState(() => _contaId = id),
+                  compacto: true,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _Secao(
+                'Para',
+                child: _SeletorConta(
+                  contas: [for (final c in contas) if (c.id != contaId) c],
+                  selecionada: _contaDestinoId,
+                  onSelecionar: (id) => setState(() => _contaDestinoId = id),
+                  validator: (v) => v == null ? 'Escolha o destino' : null,
+                  compacto: true,
+                ),
+              ),
+            ),
+          ],
+        )
+      else
         _Secao(
-          'Para (conta de destino)',
+          _tipo == TipoLancamento.resgate
+              ? 'Para (conta que recebe)'
+              : _tipo == TipoLancamento.aporte
+                  ? 'Sai da conta'
+                  : 'Conta',
           child: _SeletorConta(
-            contas: [for (final c in contas) if (c.id != contaId) c],
-            selecionada: _contaDestinoId,
-            onSelecionar: (id) => setState(() => _contaDestinoId = id),
-            validator: (v) => v == null ? 'Escolha a conta de destino' : null,
+            contas: contas,
+            selecionada: contaId,
+            onSelecionar: (id) => setState(() => _contaId = id),
           ),
         ),
-      ],
       if (!_edicao &&
           (_tipo == TipoLancamento.aporte || _tipo == TipoLancamento.resgate))
         ..._campoInvestimento(),
@@ -885,8 +915,11 @@ class _SeletorConta extends StatelessWidget {
     required this.selecionada,
     required this.onSelecionar,
     this.validator,
+    this.compacto = false,
   });
   final List<Conta> contas;
+  /// Sem ícone (para caber dois lado a lado em telas estreitas).
+  final bool compacto;
   final int? selecionada;
   final ValueChanged<int?> onSelecionar;
   final String? Function(int?)? validator;
@@ -898,8 +931,10 @@ class _SeletorConta extends StatelessWidget {
       key: ValueKey('${contas.length}-$valida'),
       initialValue: valida,
       isExpanded: true,
-      decoration: const InputDecoration(prefixIcon: Icon(Icons.account_balance_wallet_outlined)),
-      hint: const Text('Escolha a conta'),
+      decoration: InputDecoration(
+        prefixIcon: compacto ? null : const Icon(Icons.account_balance_wallet_outlined),
+      ),
+      hint: Text(compacto ? 'Conta' : 'Escolha a conta', overflow: TextOverflow.ellipsis),
       items: [
         for (final c in contas) DropdownMenuItem(value: c.id, child: Text(c.nome)),
       ],
@@ -942,19 +977,63 @@ class _Aviso extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
       decoration: BoxDecoration(
-        color: tema.colorScheme.secondaryContainer.withValues(alpha: 0.5),
+        color: context.coresLastro.ouroSuave,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline_rounded, color: tema.colorScheme.secondary),
+          Icon(Icons.info_outline_rounded, color: context.coresLastro.ouro),
           const SizedBox(width: 12),
           Expanded(child: Text(texto, style: tema.textTheme.bodyMedium)),
           if (acao != null) TextButton(onPressed: onAcao, child: Text(acao!)),
         ],
       ),
+    );
+  }
+}
+
+IconData _iconeForma(FormaPagamento f) => switch (f) {
+      FormaPagamento.debito => Icons.account_balance_outlined,
+      FormaPagamento.pix => Icons.bolt_rounded,
+      FormaPagamento.dinheiro => Icons.payments_outlined,
+      FormaPagamento.boleto => Icons.receipt_long_outlined,
+      FormaPagamento.credito => Icons.credit_card_rounded,
+    };
+
+/// Linha pequena embaixo do valor quando a compra é no crédito
+/// ("3x de R$ 150,00 no crédito"). O detalhe completo fica na prévia.
+class _LinhaCredito extends StatelessWidget {
+  const _LinhaCredito({required this.valor, required this.parcelas, required this.fixo});
+  final ControladorValor valor;
+  final int parcelas;
+  final bool fixo;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: valor,
+      builder: (context, _) {
+        final total = valor.centavos;
+        final String texto;
+        if (fixo) {
+          texto = 'por mês, no crédito';
+        } else if (total <= 0 || parcelas <= 1) {
+          texto = 'à vista no crédito';
+        } else {
+          final cada = dividirEmParcelas(total, parcelas).last;
+          texto = '${parcelas}x de ${Moeda.formatar(cada)} no crédito';
+        }
+        return Text(
+          texto,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: context.coresLastro.textoApoio,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+        );
+      },
     );
   }
 }
