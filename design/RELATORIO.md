@@ -74,3 +74,23 @@ Obs.: as capturas do emulador saem uns 7% mais escuras que as cores reais (fundo
 **Resultado**: `flutter analyze` sem problemas; `flutter test` 316 passando. Capturas: `capturas/etapa3-inicio-claro.png`, `etapa3-abas-claro.png`.
 
 **Conferir no celular**: leitura dos valores (sinal, "R$" menor) nos dois temas; "Pagar" em texto ouro nos Pendentes.
+
+---
+
+## Etapa 4 — Início
+
+Mesma ordem de cards de antes (seletor de mês, crédito seguro, alertas, saldo nas contas, grade de totais, taxa de poupança, projeção, contas do mês, gastos por categoria, top categorias, maiores gastos, metas); só o desenho mudou.
+
+**Feito**
+- `TituloTela` com a data por extenso em cima ("Quarta, 16 de dezembro", novo `FormatoData.porExtenso`) e o botão de ocultar valores como ação quadrada de 40 px com fundo de card (`AcaoTitulo`, em `titulo_tela.dart`).
+- **`CardCreditoSeguro`** reescrito: bloco grafite (`#1B1913` escuro / `#1A1712` claro), raio 24, escudo em ouro, valor 36 com "R$" menor, barra em dois tons (faturas `#D4AE63`, contas fixas `#8C6A24`) sobre `#2C2A25`, linhas do cálculo com bolinhas de legenda (faturas, contas fixas, saldo em conta — bolinha vazada), rodapé "Próximas faturas · R$ X comprometidos" em ouro claro e dois círculos finos decorativos. Negativo: valor em coral com "−", escudo vira aviso e o texto de aviso que já existia. Tocar continua abrindo "Como é calculado".
+  - Se o comprometido passa do saldo, a barra fica cheia mantendo a proporção faturas × fixos.
+  - No modo `rigido` a primeira linha diz "Tudo que falta pagar no cartão".
+- **Grade 2×2**: valor 18/700 e legenda pequena — Ganhos: nº de lançamentos de ganho do mês; Gastos: % dos ganhos; Investido (ouro): "Poupança de X%"; Saldo do mês: "No ritmo: ± R$ X" (= ganhos − projeção de gasto do mês; fora do mês atual mostra "ganhos − gastos"). Gastos sem sinal e na cor normal, como no mockup.
+- Alertas, Projeção, Contas do mês, Top categorias, Metas e Maiores gastos com `CabecalhoCard` (título 15/600 + chip/link), linhas no padrão da Etapa 3 e divisores de 1 px. "Contas do mês" ganhou o chip "N de M pagas" e ícones de fatura/conta fixa; "Pagar" em texto ouro. Metas com barra em ouro e chip "No ritmo"/"Atrasada".
+- **Gastos por categoria**: anel (não pizza cheia) com o total compacto no centro ("R$ 1,5 mil / no mês", novo `Moeda.compacto`, com teste) e legenda à direita com bolinha e percentual. Tocar numa fatia mostra o nome e o valor dela no centro, como antes.
+  - Mudança perceptível: a legenda não mostra mais o valor em R$ de cada categoria (só o %), como no mockup. O valor por categoria continua no "Top categorias" logo abaixo e no centro do anel ao tocar.
+
+**Resultado**: `flutter analyze` sem problemas; `flutter test` 317 passando (inclui `telas_estreitas_test`, que pegou o rodapé "Próximas faturas" estourando em 320 dp com fonte 1,3x — corrigido dividindo a linha 2:3). Capturas: `capturas/etapa4-inicio-escuro.png`, `etapa4-inicio-claro.png`.
+
+**Conferir no celular**: card do crédito seguro com valor negativo (coral) e no tema claro; legibilidade da legenda do anel com muitas categorias.

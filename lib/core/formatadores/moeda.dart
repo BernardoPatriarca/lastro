@@ -26,6 +26,23 @@ abstract final class Moeda {
     return centavos > 0 && !ocultar ? '+$texto' : texto;
   }
 
+  /// Forma curta para espaços pequenos (centro do gráfico):
+  /// `312345` → `R$ 3,1 mil`; `123456789` → `R$ 1,2 mi`; abaixo de R$ 1.000
+  /// usa [formatar]. Só exibição: arredonda para uma casa, sem `double`.
+  static String compacto(int centavos, {bool ocultar = false}) {
+    if (ocultar) return mascara;
+    final reais = centavos.abs() ~/ 100;
+    final sinal = centavos < 0 ? '-' : '';
+    String umaCasa(int valor, int divisor) {
+      final dezenas = (valor * 10 + divisor ~/ 2) ~/ divisor; // arredondado
+      final inteiro = dezenas ~/ 10, decimo = dezenas % 10;
+      return decimo == 0 ? '$inteiro' : '$inteiro,$decimo';
+    }
+    if (reais >= 1000000) return '${sinal}R\$ ${umaCasa(reais, 1000000)} mi';
+    if (reais >= 1000) return '${sinal}R\$ ${umaCasa(reais, 1000)} mil';
+    return formatar(centavos);
+  }
+
   /// Lê o que o usuário digitou (`1.234,56`, `12,5`, `12`) como centavos.
   /// Devolve `null` se não for um valor válido. Sem passar por double.
   static int? interpretar(String texto) {

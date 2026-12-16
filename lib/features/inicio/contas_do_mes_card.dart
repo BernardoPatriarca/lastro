@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatadores/data.dart';
 import '../../core/theme/cores_lastro.dart';
+import '../../core/widgets/chip_status.dart';
+import '../../core/widgets/lista_em_card.dart';
 import '../../core/widgets/valor_monetario.dart';
 import '../../data/derivados.dart';
 import '../../data/providers.dart';
@@ -11,6 +13,7 @@ import '../../data/servicos/servicos.dart';
 import '../../domain/datas.dart';
 import '../../domain/resumo_mes.dart';
 import '../cartoes/pagar_fatura.dart';
+import '../categorias/seletor_categoria.dart';
 import '../lancamentos/lancamento_acoes.dart';
 import '../lancamentos/linha_conta.dart';
 import '../lancamentos/pendentes_secao.dart';
@@ -25,46 +28,56 @@ class ContasDoMesCard extends ConsumerWidget {
     final contas = ref.watch(contasDoMesProvider);
     final resumo = resumirContasDoMes(contas);
     final tema = Theme.of(context);
+    final cores = context.coresLastro;
+    final pagas = contas.where((c) => c.paga).length;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Contas do mês',
-                style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            if (contas.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  'Nenhuma conta ou fatura vence neste mês.',
-                  style: tema.textTheme.bodyMedium
-                      ?.copyWith(color: tema.colorScheme.onSurfaceVariant),
-                ),
-              )
-            else ...[
-              Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CabecalhoCard(
+            'Contas do mês',
+            direita: contas.isEmpty
+                ? null
+                : ChipStatus(
+                    '$pagas de ${contas.length} ${contas.length == 1 ? 'paga' : 'pagas'}',
+                    tom: pagas == contas.length ? TomStatus.positivo : TomStatus.neutro,
+                  ),
+          ),
+          if (contas.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              child: Text(
+                'Nenhuma conta ou fatura vence neste mês.',
+                style: tema.textTheme.bodyMedium?.copyWith(color: cores.textoApoio),
+              ),
+            )
+          else ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              child: Row(
                 children: [
-                  Expanded(child: _Total('Pago', resumo.pago, context.coresLastro.positivo)),
-                  Expanded(child: _Total('Falta pagar', resumo.falta, tema.colorScheme.onSurface)),
+                  Expanded(child: _Total('Pago', resumo.pago, cores.positivo)),
+                  Expanded(child: _Total('Falta pagar', resumo.falta, null)),
                 ],
               ),
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
                   value: resumo.percentualPago,
-                  minHeight: 8,
-                  color: context.coresLastro.positivo,
+                  minHeight: 6,
+                  color: cores.positivo,
+                  backgroundColor: cores.borda,
                 ),
               ),
-              const SizedBox(height: 8),
-              for (final c in contas) _Linha(conta: c),
-            ],
+            ),
+            ...comDivisores([for (final c in contas) _Linha(conta: c)]),
+            const SizedBox(height: 4),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -74,7 +87,7 @@ class _Total extends StatelessWidget {
   const _Total(this.rotulo, this.valor, this.cor);
   final String rotulo;
   final int valor;
-  final Color cor;
+  final Color? cor;
 
   @override
   Widget build(BuildContext context) {
@@ -83,9 +96,14 @@ class _Total extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(rotulo,
-            style: tema.textTheme.labelMedium?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
-        ValorMonetario(valor,
-            estilo: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: cor)),
+            style: tema.textTheme.bodySmall?.copyWith(color: context.coresLastro.textoApoio)),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: ValorMonetario(valor,
+              corMoeda: cor, estilo: TextStyle(fontSize: 17, color: cor)),
+        ),
       ],
     );
   }
@@ -97,19 +115,22 @@ class _Linha extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tema = Theme.of(context);
     final cores = context.coresLastro;
     final atrasada = !conta.paga && conta.vencimento.isBefore(soData(DateTime.now()));
     final cor = conta.paga
         ? cores.positivo
         : atrasada
             ? cores.negativo
-            : tema.colorScheme.onSurfaceVariant;
+            : cores.textoApoio;
 
     return LinhaConta(
-      leading: Icon(
-        conta.paga ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-        color: cor,
+      leading: IconeCategoria(
+        icone: conta.paga
+            ? Icons.check_rounded
+            : conta.ehFatura
+                ? Icons.credit_card_outlined
+                : Icons.receipt_long_outlined,
+        cor: cor,
       ),
       titulo: conta.descricao,
       riscado: conta.paga,
@@ -119,8 +140,7 @@ class _Linha extends ConsumerWidget {
               ? 'Atrasada · venceu ${FormatoData.dia(conta.vencimento)}'
               : 'Vence ${FormatoData.dia(conta.vencimento)}',
       corSubtitulo: atrasada ? cores.negativo : null,
-      valor: ValorMonetario(conta.valor,
-          estilo: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+      valor: ValorMonetario(conta.valor, estilo: const TextStyle(fontSize: 14)),
       acao: !conta.paga && conta.podePagar ? 'Pagar' : null,
       onAcao: () => _pagar(context, ref),
     );

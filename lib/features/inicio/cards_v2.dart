@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/formatadores/moeda.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/cores_lastro.dart';
+import '../../core/widgets/chip_status.dart';
+import '../../core/widgets/lista_em_card.dart';
 import '../../core/widgets/valor_monetario.dart';
 import '../../data/derivados.dart';
 import '../../data/providers.dart';
@@ -46,51 +48,71 @@ class _AlertasCardState extends ConsumerState<AlertasCard> {
   Widget build(BuildContext context) {
     final alertas = ref.watch(alertasProvider);
     if (alertas.isEmpty) return const SizedBox.shrink();
-    final tema = Theme.of(context);
     final cores = context.coresLastro;
     final mostrados = _todos ? alertas : alertas.take(_visiveis).toList();
 
-    Color cor(NivelAlerta n) => switch (n) {
-          NivelAlerta.critico => cores.negativo,
-          NivelAlerta.atencao => cores.alerta,
-          NivelAlerta.info => tema.colorScheme.secondary,
+    (Color, Color) tom(NivelAlerta n) => switch (n) {
+          NivelAlerta.critico => (cores.negativoSuave, cores.negativo),
+          NivelAlerta.atencao => (cores.alertaSuave, cores.alerta),
+          NivelAlerta.info => (cores.superficieElevada, cores.textoApoio),
         };
     IconData icone(NivelAlerta n) => switch (n) {
-          NivelAlerta.critico => Icons.error_rounded,
+          NivelAlerta.critico => Icons.error_outline_rounded,
           NivelAlerta.atencao => Icons.warning_amber_rounded,
-          NivelAlerta.info => Icons.info_rounded,
+          NivelAlerta.info => Icons.info_outline_rounded,
         };
+    final maisGrave = alertas.any((a) => a.nivel == NivelAlerta.critico)
+        ? TomStatus.negativo
+        : TomStatus.alerta;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: 12),
       child: Card(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 4),
-              child: Row(
-                children: [
-                  Text('Alertas',
-                      style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(width: 8),
-                  Badge(label: Text('${alertas.length}')),
-                ],
-              ),
+            CabecalhoCard(
+              'Alertas',
+              direita: ChipStatus('${alertas.length}', tom: maisGrave),
             ),
-            for (final a in mostrados)
-              ListTile(
-                dense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 18),
-                leading: Icon(icone(a.nivel), color: cor(a.nivel)),
-                title: Text(a.titulo, style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(a.detalhe),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => _abrir(a),
-              ),
+            ...comDivisores([
+              for (final a in mostrados)
+                InkWell(
+                  onTap: () => _abrir(a),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: tom(a.nivel).$1,
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: Icon(icone(a.nivel), size: 20, color: tom(a.nivel).$2),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(a.titulo,
+                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                              const SizedBox(height: 2),
+                              Text(a.detalhe,
+                                  style: TextStyle(fontSize: 12, color: cores.textoApoio)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ]),
             if (alertas.length > _visiveis)
-              Align(
-                alignment: Alignment.centerLeft,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
                 child: TextButton.icon(
                   onPressed: () => setState(() => _todos = !_todos),
                   icon: Icon(_todos ? Icons.expand_less_rounded : Icons.expand_more_rounded),
@@ -116,31 +138,38 @@ class ProjecaoCard extends ConsumerWidget {
     if (p == null) return const SizedBox.shrink();
     final tema = Theme.of(context);
     final cores = context.coresLastro;
-    final cor = p.passaDosGanhos ? cores.negativo : tema.colorScheme.onSurface;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: 12),
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(Icons.show_chart_rounded, color: tema.colorScheme.secondary),
-                  const SizedBox(width: 8),
-                  Flexible(
+                  Expanded(
                     child: Text('Projeção do mês',
                         overflow: TextOverflow.ellipsis,
-                        style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                        style: tema.textTheme.titleSmall
+                            ?.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
+                  if (p.passaDosGanhos)
+                    const ChipStatus('Passa dos ganhos', tom: TomStatus.negativo),
                 ],
               ),
-              const SizedBox(height: 10),
-              ValorMonetario(
-                p.projetado,
-                estilo: tema.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: cor),
+              const SizedBox(height: 8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ValorMonetario(
+                  p.projetado,
+                  estilo: TextStyle(
+                    fontSize: 24,
+                    color: p.passaDosGanhos ? cores.negativo : null,
+                  ),
+                ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -148,7 +177,7 @@ class ProjecaoCard extends ConsumerWidget {
                     ? 'Sem gastos até agora neste mês.'
                     : 'No ritmo atual você termina o mês gastando isso '
                         '(até hoje: ${Moeda.formatar(p.gastoAteAgora)}).',
-                style: tema.textTheme.bodySmall?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+                style: tema.textTheme.bodySmall?.copyWith(color: cores.textoApoio),
               ),
               if (p.passaDosGanhos)
                 Padding(
@@ -178,41 +207,34 @@ class TopCategoriasCard extends ConsumerWidget {
     final tema = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: 12),
       child: Card(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text('Top categorias do mês',
-                        style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  ),
-                  TextButton(
-                    onPressed: () => context.push(Rotas.orcamento),
-                    child: const Text('Orçamento'),
-                  ),
-                ],
-              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CabecalhoCard(
+              'Top categorias do mês',
+              padding: const EdgeInsets.fromLTRB(16, 10, 8, 2),
+              direita: LinkOuro('Orçamento', onPressed: () => context.push(Rotas.orcamento)),
+            ),
+            ...comDivisores([
               for (final t in top)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          IconeCategoria(categoria: categorias[t.categoriaId], tamanho: 32),
-                          const SizedBox(width: 10),
+                          IconeCategoria(categoria: categorias[t.categoriaId]),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Text(categorias[t.categoriaId]?.nome ?? 'Categoria',
-                                style: const TextStyle(fontWeight: FontWeight.w600)),
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                           ),
                           ValorMonetario(t.gasto,
-                              estilo: tema.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                              estilo: tema.textTheme.bodyMedium?.copyWith(fontSize: 14)),
                         ],
                       ),
                       if (t.limite != null) ...[
@@ -230,8 +252,9 @@ class TopCategoriasCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-            ],
-          ),
+            ]),
+            const SizedBox(height: 6),
+          ],
         ),
       ),
     );
@@ -249,21 +272,31 @@ class MetasCard extends ConsumerWidget {
     if (metas.isEmpty) return const SizedBox.shrink();
     final tema = Theme.of(context);
     final cores = context.coresLastro;
+    final temAtrasada = metas.any((m) => progresso[m.id]?.situacao == SituacaoMeta.atrasada);
 
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: 12),
       child: Card(
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
           onTap: () => context.go(Rotas.investimentos),
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Metas',
-                    style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text('Metas',
+                          style: tema.textTheme.titleSmall
+                              ?.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
+                    ),
+                    temAtrasada
+                        ? const ChipStatus('Atrasada', tom: TomStatus.alerta)
+                        : const ChipStatus('No ritmo', tom: TomStatus.positivo),
+                  ],
+                ),
+                const SizedBox(height: 8),
                 for (final m in metas.take(3))
                   if (progresso[m.id] != null)
                     Padding(
@@ -274,21 +307,24 @@ class MetasCard extends ConsumerWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: Text(m.nome, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                child: Text(m.nome,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                               ),
                               Text('${(progresso[m.id]!.percentual * 100).round()}%',
-                                  style: tema.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+                                  style: ValorMonetario.tabular(tema.textTheme.labelLarge
+                                      ?.copyWith(fontWeight: FontWeight.w700, color: cores.textoApoio))),
                             ],
                           ),
                           const SizedBox(height: 6),
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(4),
                             child: LinearProgressIndicator(
                               value: progresso[m.id]!.percentual,
-                              minHeight: 8,
-                              color: progresso[m.id]!.situacao == SituacaoMeta.atrasada
-                                  ? cores.alerta
-                                  : cores.positivo,
+                              minHeight: 6,
+                              // Meta é "sua": barra sempre em ouro.
+                              color: cores.ouro,
+                              backgroundColor: cores.borda,
                             ),
                           ),
                         ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/formatadores/data.dart';
 import '../../core/router/app_router.dart';
 import '../../core/widgets/seletor_mes.dart';
 import '../../data/providers.dart';
@@ -22,22 +23,23 @@ class InicioPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ocultar = ref.watch(ajustesProvider.select((a) => a.ocultarValores));
-    final espaco = const SizedBox(height: 14);
+    final espaco = const SizedBox(height: 12);
 
     return Scaffold(
       appBar: TituloTela.appBar(
         'Início',
+        subtitulo: FormatoData.porExtenso(DateTime.now()),
         actions: [
-          IconButton(
+          AcaoTitulo(
             tooltip: ocultar ? 'Mostrar valores' : 'Ocultar valores',
-            icon: Icon(ocultar ? Icons.visibility_off_rounded : Icons.visibility_rounded),
+            icone: ocultar ? Icons.visibility_off_outlined : Icons.visibility_outlined,
             onPressed: () =>
                 ref.read(definirAjusteProvider)('ocultar_valores', '${!ocultar}'),
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 104),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
         children: [
           const SeletorMes(),
           const CardCreditoSeguro(),

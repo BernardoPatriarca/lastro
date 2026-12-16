@@ -2,13 +2,16 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/icones.dart';
+import '../../core/formatadores/moeda.dart';
+import '../../core/widgets/lista_em_card.dart';
 import '../../core/widgets/valor_monetario.dart';
 import '../../data/derivados.dart';
+import '../../data/providers.dart';
 import '../../domain/resumo_mes.dart';
 import '../../core/theme/cores_lastro.dart';
 
-/// Gráfico de pizza dos gastos do mês por categoria (+ legenda acessível).
+/// Gastos do mês por categoria: anel com o total no centro e legenda à
+/// direita com o percentual (cores das categorias).
 class PizzaGastosCard extends ConsumerStatefulWidget {
   const PizzaGastosCard({super.key});
 
@@ -37,123 +40,139 @@ class _PizzaGastosCardState extends ConsumerState<PizzaGastosCard> {
       return c != null ? Color(c.cor) : PaletaLastro.categorias[i % PaletaLastro.categorias.length];
     }
 
+    final cores = context.coresLastro;
+    final ocultar = ref.watch(ajustesProvider.select((a) => a.ocultarValores));
+    final tocada = _tocada >= 0 && _tocada < fatias.length ? _tocada : -1;
+
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Gastos por categoria',
-                style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            if (fatias.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Center(
-                  child: Text('Nenhum gasto neste mês — toque em + para adicionar.',
-                      textAlign: TextAlign.center,
-                      style: tema.textTheme.bodyMedium
-                          ?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
-                ),
-              )
-            else ...[
-              SizedBox(
-                height: 190,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    PieChart(
-                      PieChartData(
-                        sectionsSpace: 3,
-                        centerSpaceRadius: 58,
-                        pieTouchData: PieTouchData(
-                          touchCallback: (evento, resposta) {
-                            final i = resposta?.touchedSection?.touchedSectionIndex ?? -1;
-                            if (i != _tocada && evento.isInterestedForInteractions) {
-                              setState(() => _tocada = i);
-                            } else if (!evento.isInterestedForInteractions && _tocada != -1) {
-                              setState(() => _tocada = -1);
-                            }
-                          },
-                        ),
-                        sections: [
-                          for (var i = 0; i < fatias.length; i++)
-                            PieChartSectionData(
-                              value: fatias[i].valor.toDouble(),
-                              color: cor(i, fatias[i]),
-                              radius: i == _tocada ? 38 : 30,
-                              showTitle: false,
-                            ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const CabecalhoCard('Gastos por categoria'),
+          if (fatias.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+              child: Center(
+                child: Text('Nenhum gasto neste mês — toque em + para adicionar.',
+                    textAlign: TextAlign.center,
+                    style: tema.textTheme.bodyMedium?.copyWith(color: cores.textoApoio)),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Row(
+                children: [
+                  // Anel (não pizza cheia) com o total do mês no centro.
+                  SizedBox(
+                    width: 128,
+                    height: 128,
+                    child: Stack(
+                      alignment: Alignment.center,
                       children: [
-                        Text(
-                          _tocada >= 0 && _tocada < fatias.length
-                              ? nome(fatias[_tocada])
-                              : 'Total',
-                          style: tema.textTheme.labelMedium
-                              ?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+                        PieChart(
+                          PieChartData(
+                            sectionsSpace: 2,
+                            centerSpaceRadius: 46,
+                            startDegreeOffset: -90,
+                            pieTouchData: PieTouchData(
+                              touchCallback: (evento, resposta) {
+                                final i = resposta?.touchedSection?.touchedSectionIndex ?? -1;
+                                if (i != _tocada && evento.isInterestedForInteractions) {
+                                  setState(() => _tocada = i);
+                                } else if (!evento.isInterestedForInteractions && _tocada != -1) {
+                                  setState(() => _tocada = -1);
+                                }
+                              },
+                            ),
+                            sections: [
+                              for (var i = 0; i < fatias.length; i++)
+                                PieChartSectionData(
+                                  value: fatias[i].valor.toDouble(),
+                                  color: cor(i, fatias[i]),
+                                  radius: i == tocada ? 16 : 12,
+                                  showTitle: false,
+                                ),
+                            ],
+                          ),
                         ),
-                        ValorMonetario(
-                          _tocada >= 0 && _tocada < fatias.length
-                              ? fatias[_tocada].valor
-                              : total,
-                          estilo: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 26),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  Moeda.compacto(
+                                    tocada >= 0 ? fatias[tocada].valor : total,
+                                    ocultar: ocultar,
+                                  ),
+                                  style: ValorMonetario.tabular(const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                  )),
+                                ),
+                                Text(
+                                  tocada >= 0 ? nome(fatias[tocada]) : 'no mês',
+                                  style: TextStyle(fontSize: 10.5, color: cores.textoApoio),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              for (var i = 0; i < fatias.length; i++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: cor(i, fatias[i]).withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: Icon(
-                          fatias[i].categoriaId == null || fatias[i].categoriaId == idOutras
-                              ? Icons.category_rounded
-                              : iconeDe(categorias[fatias[i].categoriaId]?.icone),
-                          size: 16,
-                          color: cor(i, fatias[i]),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(nome(fatias[i]), overflow: TextOverflow.ellipsis)),
-                      Text(
-                        '${(fatias[i].valor * 100 / total).round()}%',
-                        style: tema.textTheme.labelMedium
-                            ?.copyWith(color: tema.colorScheme.onSurfaceVariant),
-                      ),
-                      const SizedBox(width: 12),
-                      SizedBox(
-                        width: 104,
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: ValorMonetario(fatias[i].valor,
-                              estilo: tema.textTheme.bodyMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600)),
-                        ),
-                      ),
-                    ],
                   ),
-                ),
-            ],
-          ],
-        ),
+                  const SizedBox(width: 18),
+                  // Legenda à direita, com percentual.
+                  Expanded(
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < fatias.length; i++)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: cor(i, fatias[i]),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    nome(fatias[i]),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: i == tocada ? FontWeight.w700 : FontWeight.w400,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '${(fatias[i].valor * 100 / total).round()}%',
+                                  style: ValorMonetario.tabular(TextStyle(
+                                    fontSize: 12.5,
+                                    color: cores.textoApoio,
+                                  )),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
 }
-

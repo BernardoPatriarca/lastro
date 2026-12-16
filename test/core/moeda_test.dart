@@ -49,4 +49,14 @@ void main() {
       }
     });
   });
+
+  test('compacto: mil e milhões com uma casa, abaixo de mil por extenso', () {
+    expect(Moeda.compacto(312345), 'R\$ 3,1 mil');
+    expect(Moeda.compacto(300000), 'R\$ 3 mil');
+    expect(Moeda.compacto(999999), 'R\$ 10 mil');
+    expect(Moeda.compacto(123456789), 'R\$ 1,2 mi');
+    expect(Moeda.compacto(98765), 'R\$ 987,65');
+    expect(Moeda.compacto(-312345), '-R\$ 3,1 mil');
+    expect(Moeda.compacto(312345, ocultar: true), 'R\$ •••');
+  });
 }

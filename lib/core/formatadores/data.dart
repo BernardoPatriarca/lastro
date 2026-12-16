@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 abstract final class FormatoData {
   static final _dia = DateFormat('dd/MM/yyyy', 'pt_BR');
   static final _mesAno = DateFormat("MMMM 'de' yyyy", 'pt_BR');
+  static final _extenso = DateFormat("EEEE, d 'de' MMMM", 'pt_BR');
+  static final _diaMesCurto = DateFormat('d MMM', 'pt_BR');
 
   /// `2026-03-05` → `05/03/2026`
   static String dia(DateTime data) => _dia.format(data);
@@ -13,4 +15,14 @@ abstract final class FormatoData {
     final texto = _mesAno.format(data);
     return texto[0].toUpperCase() + texto.substring(1);
   }
+
+  /// `2026-12-16` → `Quarta, 16 de dezembro` (sem o "-feira").
+  static String porExtenso(DateTime data) {
+    final texto = _extenso.format(data).replaceFirst('-feira', '');
+    return texto[0].toUpperCase() + texto.substring(1);
+  }
+
+  /// `2026-12-16` → `16 DEZ` (cabeçalhos em caixa alta pequena).
+  static String diaMesCurto(DateTime data) =>
+      _diaMesCurto.format(data).replaceAll('.', '').toUpperCase();
 }

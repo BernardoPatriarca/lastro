@@ -5,6 +5,8 @@ import '../../core/formatadores/moeda.dart';
 import '../../core/theme/cores_lastro.dart';
 import '../../core/widgets/valor_monetario.dart';
 import '../../data/derivados.dart';
+import '../../data/providers.dart';
+import '../../domain/enums.dart';
 
 /// Saldo atual total das contas, em destaque discreto.
 class CardSaldoContas extends ConsumerWidget {
@@ -15,42 +17,45 @@ class CardSaldoContas extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final saldo = ref.watch(saldoTotalProvider);
     final tema = Theme.of(context);
+    final cores = context.coresLastro;
     return Card(
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: tema.colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(14),
+                  color: cores.superficieElevada,
+                  borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(Icons.account_balance_wallet_rounded,
-                    color: tema.colorScheme.onPrimaryContainer),
+                child: Icon(Icons.account_balance_wallet_outlined, size: 20, color: cores.ouro),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Saldo nas contas',
-                        style: tema.textTheme.labelLarge
-                            ?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
-                    ValorMonetario(
-                      saldo,
-                      colorirPorSinal: saldo < 0,
-                      negativoEmCoral: true,
-                      estilo: tema.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                        style: tema.textTheme.bodySmall?.copyWith(color: cores.textoApoio)),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: ValorMonetario(
+                        saldo,
+                        colorirPorSinal: saldo < 0,
+                        negativoEmCoral: true,
+                        estilo: const TextStyle(fontSize: 20),
+                      ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded),
+              Icon(Icons.chevron_right_rounded, color: cores.textoApoio),
             ],
           ),
         ),
@@ -59,64 +64,78 @@ class CardSaldoContas extends ConsumerWidget {
   }
 }
 
-/// Ganhos, Gastos, Investido e Saldo do mês (mês selecionado).
+/// Ganhos, Gastos, Investido e Saldo do mês (mês selecionado), em grade 2×2.
+/// Cor só quando tem significado: ganhos e saldo positivo em verde com "+",
+/// investido em ouro, gastos na cor normal com "−".
 class GradeTotais extends ConsumerWidget {
   const GradeTotais({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(totaisDoMesProvider);
+    final projecao = ref.watch(projecaoDoMesProvider);
+    final ocultar = ref.watch(ajustesProvider.select((a) => a.ocultarValores));
     final cores = context.coresLastro;
-    final tema = Theme.of(context);
+    final qtdGanhos = ref
+        .watch(lancamentosDoMesProvider)
+        .where((l) => l.tipo == TipoLancamento.ganho)
+        .length;
+
+    String pct(double v) {
+      final p = v * 100;
+      return '${p.toStringAsFixed(p == p.roundToDouble() ? 0 : 1).replaceAll('.', ',')}%';
+    }
+
+    // "No ritmo": quanto sobra dos ganhos se os gastos seguirem o ritmo atual
+    // (só no mês corrente, quando há projeção). Só exibição.
+    final sobraNoRitmo = projecao == null ? null : t.ganhos - projecao.projetado;
 
     return Column(
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: _MiniCard(
                 rotulo: 'Ganhos',
-                icone: Icons.south_west_rounded,
-                cor: cores.positivo,
                 valor: t.ganhos,
                 mostrarMais: true,
                 colorir: true,
+                legenda: qtdGanhos == 1 ? '1 lançamento' : '$qtdGanhos lançamentos',
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _MiniCard(
                 rotulo: 'Gastos',
-                icone: Icons.north_east_rounded,
-                cor: cores.negativo,
-                valor: -t.gastos,
-                mostrarMais: true,
-                colorir: true,
+                valor: t.gastos, // como no mockup: sem sinal, cor normal
+                legenda: t.ganhos > 0 ? '${pct(t.gastos / t.ganhos)} dos ganhos' : null,
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: _MiniCard(
                 rotulo: 'Investido',
-                icone: Icons.savings_rounded,
-                cor: tema.colorScheme.secondary,
                 valor: t.investido,
+                cor: cores.ouro,
+                legenda: t.ganhos > 0 ? 'Poupança de ${pct(t.taxaPoupanca)}' : null,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _MiniCard(
                 rotulo: 'Saldo do mês',
-                icone: Icons.balance_rounded,
-                cor: t.saldo >= 0 ? cores.positivo : cores.negativo,
                 valor: t.saldo,
                 mostrarMais: true,
                 colorir: true,
-                dica: 'ganhos − gastos',
+                legenda: sobraNoRitmo == null
+                    ? 'ganhos − gastos'
+                    : 'No ritmo: ${Moeda.comSinal(sobraNoRitmo, ocultar: ocultar).replaceFirst('-', '− ').replaceFirst('+', '+ ')}',
               ),
             ),
           ],
@@ -129,51 +148,34 @@ class GradeTotais extends ConsumerWidget {
 class _MiniCard extends StatelessWidget {
   const _MiniCard({
     required this.rotulo,
-    required this.icone,
-    required this.cor,
     required this.valor,
     this.mostrarMais = false,
     this.colorir = false,
-    this.dica,
+    this.cor,
+    this.legenda,
   });
   final String rotulo;
-  final IconData icone;
-  final Color cor;
   final int valor;
   final bool mostrarMais;
   final bool colorir;
-  final String? dica;
+  final Color? cor;
+  final String? legenda;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final cores = context.coresLastro;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: cor.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icone, size: 18, color: cor),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(rotulo,
-                      overflow: TextOverflow.ellipsis,
-                      style: tema.textTheme.labelLarge
-                          ?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
+            Text(rotulo,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tema.textTheme.bodySmall?.copyWith(color: cores.textoApoio)),
+            const SizedBox(height: 4),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -181,13 +183,21 @@ class _MiniCard extends StatelessWidget {
                 valor,
                 colorirPorSinal: colorir,
                 mostrarMais: mostrarMais,
-                estilo: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                negativoEmCoral: colorir,
+                corMoeda: cor,
+                estilo: TextStyle(fontSize: 18, color: cor),
               ),
             ),
-            if (dica != null)
-              Text(dica!,
-                  style: tema.textTheme.labelSmall
-                      ?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
+            if (legenda != null) ...[
+              const SizedBox(height: 3),
+              Text(legenda!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: tema.textTheme.labelSmall?.copyWith(
+                    color: cores.textoApoio,
+                    fontWeight: FontWeight.w500,
+                  )),
+            ],
           ],
         ),
       ),
@@ -203,13 +213,14 @@ class CardTaxaPoupanca extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(totaisDoMesProvider);
     final tema = Theme.of(context);
+    final cores = context.coresLastro;
     final pct = (t.taxaPoupanca * 100);
     final texto = t.ganhos <= 0
         ? 'Sem ganhos neste mês'
         : '${Moeda.formatar(t.investido)} de ${Moeda.formatar(t.ganhos)} ganhos';
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -217,31 +228,35 @@ class CardTaxaPoupanca extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Text('Taxa de poupança',
-                      style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      style: tema.textTheme.titleSmall
+                          ?.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
                 ),
                 Text(
                   '${pct.toStringAsFixed(pct == pct.roundToDouble() ? 0 : 1).replaceAll('.', ',')}%',
-                  style: tema.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: tema.colorScheme.secondary,
-                  ),
+                  style: ValorMonetario.tabular(tema.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: cores.ouro,
+                  )),
                 ),
               ],
             ),
             const SizedBox(height: 10),
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(4),
               child: TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: t.taxaPoupanca.clamp(0, 1).toDouble()),
                 duration: const Duration(milliseconds: 500),
                 curve: Curves.easeOutCubic,
-                builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 8),
+                builder: (_, v, _) => LinearProgressIndicator(
+                  value: v,
+                  minHeight: 6,
+                  color: cores.ouro,
+                  backgroundColor: cores.borda,
+                ),
               ),
             ),
             const SizedBox(height: 8),
-            Text(texto,
-                style: tema.textTheme.bodySmall
-                    ?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
+            Text(texto, style: tema.textTheme.bodySmall?.copyWith(color: cores.textoApoio)),
           ],
         ),
       ),
