@@ -12,10 +12,9 @@ abstract final class PaletaLastro {
   static const grafite = Color(0xFF141310); // fundo do ícone
   static const marfim = Color(0xFFF3EEE3);
 
-  /// Fundo do card de destaque ("Pode gastar no crédito", patrimônio):
-  /// grafite nos dois temas.
+  /// Fundo grafite do bloco de destaque da marca no tema escuro (no claro ele
+  /// é ouro suave; ver `CoresDestaque` em `core/widgets/bloco_destaque.dart`).
   static const destaqueEscuro = Color(0xFF1B1913);
-  static const destaqueClaro = Color(0xFF1A1712);
 
   // Tema escuro (padrão)
   static const fundoEscuro = Color(0xFF0E0D0B);

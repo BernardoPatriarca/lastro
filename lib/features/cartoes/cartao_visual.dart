@@ -18,9 +18,14 @@ class CartaoVisual extends ConsumerWidget {
   final ResumoCartao resumo;
   final VoidCallback? onTap;
 
-  // As cores de cartão são escuras e sóbrias: texto sempre em marfim.
+  // As cores de cartão (sóbrias ou vivas) são escuras o bastante para texto
+  // claro: texto em marfim e apoio em marfim translúcido, que funciona sobre
+  // qualquer uma delas (um cinza fixo sumiria nas cores vivas).
   static const _texto = PaletaLastro.marfim;
-  static const _apoio = Color(0xFFA39C8E);
+  static final _apoio = PaletaLastro.marfim.withValues(alpha: 0.72);
+  // Disponível negativo: coral bem claro, legível até no cartão vermelho
+  // (o valor também traz o "−").
+  static const _negativo = Color(0xFFFFC4BA);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -123,7 +128,7 @@ class CartaoVisual extends ConsumerWidget {
                           TextSpan(
                             text: Moeda.formatar(resumo.disponivel, ocultar: ocultar),
                             style: destaque.copyWith(
-                              color: resumo.disponivel < 0 ? CoresLastro.escuro.negativo : _texto,
+                              color: resumo.disponivel < 0 ? _negativo : _texto,
                               fontFeatures: const [FontFeature.tabularFigures()],
                             ),
                           ),

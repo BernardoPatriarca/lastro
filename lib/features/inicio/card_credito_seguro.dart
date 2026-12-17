@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/formatadores/moeda.dart';
-import '../../core/theme/cores_lastro.dart';
 import '../../core/widgets/bloco_destaque.dart';
 import '../../core/widgets/valor_monetario.dart';
 import '../../data/derivados.dart';
@@ -10,31 +9,28 @@ import '../../data/providers.dart';
 import '../../domain/credito_seguro.dart';
 import '../../domain/enums.dart';
 
-/// Card de destaque "Pode gastar no crédito" (regra 5.1): bloco grafite nos
-/// dois temas, valor grande, barra do quanto do saldo já está comprometido
-/// (faturas em ouro, contas fixas em ouro escuro), as linhas do cálculo com
-/// bolinhas de legenda e as próximas faturas no rodapé.
+/// Card de destaque "Pode gastar no crédito" (regra 5.1). O fundo diz de
+/// longe se o dinheiro está seguro: **verde** quando o saldo em conta cobre o
+/// cartão e as contas fixas, **coral** quando já passou (valor negativo), com
+/// um selo escrito ("Seguro" / "Estourado") para não depender só da cor.
+/// Mesmo padrão nos temas claro e escuro. Traz o valor grande, a barra do
+/// quanto do saldo já está comprometido, as linhas do cálculo e as próximas
+/// faturas no rodapé.
 class CardCreditoSeguro extends ConsumerWidget {
   const CardCreditoSeguro({super.key});
-
-  // Cores fixas do bloco grafite: ele é escuro nos dois temas, então usa
-  // sempre os tons do tema escuro.
-  static const _texto = PaletaLastro.marfim;
-  static const _apoio = PaletaLastro.apoioEscuro;
-  static const _trilho = PaletaLastro.bordaEscura;
-  static const _ouroFaturas = PaletaLastro.ouro;
-  static const _ouroFixos = PaletaLastro.ouroEscuro;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final r = ref.watch(creditoSeguroProvider);
     final tema = Theme.of(context);
     final negativo = r.negativo;
-    final fundo = tema.brightness == Brightness.dark
-        ? PaletaLastro.destaqueEscuro
-        : PaletaLastro.destaqueClaro;
     final semDados =
         r.saldoContas <= 0 && (r.comprometidoCartao + r.fixosDescontados) == 0;
+    final cores = semDados
+        ? CoresDestaque.marca(context)
+        : negativo
+            ? CoresDestaque.perigo(context)
+            : CoresDestaque.seguro(context);
 
     // Partes da barra, em relação ao saldo. Se o comprometido passa do saldo,
     // a barra fica cheia e as duas partes mantêm a proporção entre si.
@@ -43,115 +39,102 @@ class CardCreditoSeguro extends ConsumerWidget {
     final fracFaturas = base <= 0 ? 0.0 : r.comprometidoCartao / base;
     final fracFixos = base <= 0 ? 0.0 : r.fixosDescontados / base;
 
-    final raio = BorderRadius.circular(24);
-    return Material(
-      color: fundo,
-      borderRadius: raio,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _detalhes(context, r),
-        child: Stack(
-          children: [
-            // Dois círculos finos decorativos no canto superior direito.
-            const Positioned(
-              top: -46,
-              right: -40,
-              child: IgnorePointer(child: CirculosDecorativos()),
+    return BlocoDestaque(
+      cores: cores,
+      onTap: () => _detalhes(context, r),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Pode gastar no crédito',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tema.textTheme.bodyMedium?.copyWith(
+                    color: cores.apoio,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              if (!semDados) ...[
+                const SizedBox(width: 8),
+                _SeloSituacao(negativo: negativo, cores: cores),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          TweenAnimationBuilder<int>(
+            tween: IntTween(begin: r.podeGastar, end: r.podeGastar),
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeOutCubic,
+            builder: (_, valor, _) => FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              // O fundo já diz se é seguro; o número fica sempre na cor do
+              // texto do bloco, com "−" quando negativo.
+              child: ValorMonetario(
+                valor,
+                corMoeda: cores.apoio,
+                estilo: TextStyle(
+                  fontSize: 36,
+                  height: 1.15,
+                  letterSpacing: -0.5,
+                  color: cores.texto,
+                ),
+              ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        negativo ? Icons.warning_amber_rounded : Icons.shield_outlined,
-                        size: 17,
-                        color: negativo ? CoresLastro.escuro.negativo : _ouroFaturas,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Pode gastar no crédito',
-                          style: tema.textTheme.bodyMedium?.copyWith(
-                            color: _apoio,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  TweenAnimationBuilder<int>(
-                    tween: IntTween(begin: r.podeGastar, end: r.podeGastar),
-                    duration: const Duration(milliseconds: 500),
-                    curve: Curves.easeOutCubic,
-                    builder: (_, valor, _) => FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: ValorMonetario(
-                        valor,
-                        // Positivo fica em marfim; negativo em coral com "−".
-                        colorirPorSinal: negativo,
-                        negativoEmCoral: true,
-                        corMoeda: _apoio,
-                        estilo: const TextStyle(
-                          fontSize: 36,
-                          height: 1.15,
-                          letterSpacing: -0.5,
-                          color: _texto,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (negativo) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      'Você já passou do que tem em conta. Evite novas compras no crédito.',
-                      style: tema.textTheme.bodySmall?.copyWith(
-                        color: CoresLastro.escuro.negativo,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 14),
-                  _BarraDupla(faturas: fracFaturas, fixos: fracFixos),
-                  const SizedBox(height: 12),
-                  if (semDados)
-                    Text(
-                      'Cadastre uma conta e informe o saldo para calcular.',
-                      style: tema.textTheme.bodySmall?.copyWith(color: _apoio),
-                    )
-                  else ...[
-                    _LinhaCalculo(
-                      cor: _ouroFaturas,
-                      rotulo: r.modo == ModoParcelados.rigido
-                          ? 'Tudo que falta pagar no cartão'
-                          : 'Faturas em aberto',
-                      valor: r.comprometidoCartao,
-                    ),
-                    _LinhaCalculo(
-                      cor: _ouroFixos,
-                      rotulo: 'Contas fixas até o vencimento',
-                      valor: r.fixosDescontados,
-                    ),
-                    _LinhaCalculo(
-                      rotulo: 'Saldo em conta',
-                      valor: r.saldoContas,
-                    ),
-                  ],
-                  if (r.modo == ModoParcelados.parcela &&
-                      r.comprometidoProximasFaturas > 0) ...[
-                    const SizedBox(height: 10),
-                    const Divider(height: 1, color: _trilho),
-                    const SizedBox(height: 10),
-                    _RodapeProximas(valor: r.comprometidoProximasFaturas),
-                  ],
-                ],
+          ),
+          if (!semDados) ...[
+            const SizedBox(height: 4),
+            Text(
+              negativo
+                  ? 'Você já passou do que tem em conta. Evite novas compras no crédito.'
+                  : 'Seu saldo em conta cobre o que já está no cartão.',
+              style: tema.textTheme.bodySmall?.copyWith(
+                color: cores.texto,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ],
-        ),
+          const SizedBox(height: 14),
+          _BarraDupla(faturas: fracFaturas, fixos: fracFixos, cores: cores),
+          const SizedBox(height: 12),
+          if (semDados)
+            Text(
+              'Cadastre uma conta e informe o saldo para calcular.',
+              style: tema.textTheme.bodySmall?.copyWith(color: cores.apoio),
+            )
+          else ...[
+            _LinhaCalculo(
+              cores: cores,
+              cor: cores.barra,
+              rotulo: r.modo == ModoParcelados.rigido
+                  ? 'Tudo que falta pagar no cartão'
+                  : 'Faturas em aberto',
+              valor: r.comprometidoCartao,
+            ),
+            _LinhaCalculo(
+              cores: cores,
+              cor: cores.barraSecundaria,
+              rotulo: 'Contas fixas até o vencimento',
+              valor: r.fixosDescontados,
+            ),
+            _LinhaCalculo(
+              cores: cores,
+              rotulo: 'Saldo em conta',
+              valor: r.saldoContas,
+            ),
+          ],
+          if (r.modo == ModoParcelados.parcela &&
+              r.comprometidoProximasFaturas > 0) ...[
+            const SizedBox(height: 10),
+            Divider(height: 1, color: cores.trilho),
+            const SizedBox(height: 10),
+            _RodapeProximas(valor: r.comprometidoProximasFaturas, cores: cores),
+          ],
+        ],
       ),
     );
   }
@@ -166,11 +149,51 @@ class CardCreditoSeguro extends ConsumerWidget {
   }
 }
 
-/// Barra de comprometimento em dois tons de ouro sobre o trilho grafite.
+/// Selo "Seguro" (escudo com check) ou "Estourado" (alerta), em pílula
+/// translúcida sobre o fundo colorido.
+class _SeloSituacao extends StatelessWidget {
+  const _SeloSituacao({required this.negativo, required this.cores});
+  final bool negativo;
+  final CoresDestaque cores;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            negativo ? Icons.warning_amber_rounded : Icons.verified_user_rounded,
+            size: 15,
+            color: cores.texto,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            negativo ? 'Estourado' : 'Seguro',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: cores.texto,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Barra de comprometimento em dois tons sobre o trilho do bloco.
 class _BarraDupla extends StatelessWidget {
-  const _BarraDupla({required this.faturas, required this.fixos});
+  const _BarraDupla({required this.faturas, required this.fixos, required this.cores});
   final double faturas;
   final double fixos;
+  final CoresDestaque cores;
 
   @override
   Widget build(BuildContext context) {
@@ -187,14 +210,14 @@ class _BarraDupla extends StatelessWidget {
               final w = c.maxWidth;
               return Stack(
                 children: [
-                  Container(color: CardCreditoSeguro._trilho),
+                  Container(color: cores.trilho),
                   Container(
                     width: (w * (faturas + fixos) * t).clamp(0, w).toDouble(),
-                    color: CardCreditoSeguro._ouroFixos,
+                    color: cores.barraSecundaria,
                   ),
                   Container(
                     width: (w * faturas * t).clamp(0, w).toDouble(),
-                    color: CardCreditoSeguro._ouroFaturas,
+                    color: cores.barra,
                   ),
                 ],
               );
@@ -209,7 +232,13 @@ class _BarraDupla extends StatelessWidget {
 /// Linha do cálculo: bolinha de legenda (cheia na cor da barra ou vazada),
 /// rótulo e valor.
 class _LinhaCalculo extends StatelessWidget {
-  const _LinhaCalculo({this.cor, required this.rotulo, required this.valor});
+  const _LinhaCalculo({
+    required this.cores,
+    this.cor,
+    required this.rotulo,
+    required this.valor,
+  });
+  final CoresDestaque cores;
   final Color? cor;
   final String rotulo;
   final int valor;
@@ -226,9 +255,7 @@ class _LinhaCalculo extends StatelessWidget {
             decoration: BoxDecoration(
               color: cor,
               shape: BoxShape.circle,
-              border: cor == null
-                  ? Border.all(color: CardCreditoSeguro._apoio, width: 1.2)
-                  : null,
+              border: cor == null ? Border.all(color: cores.apoio, width: 1.2) : null,
             ),
           ),
           const SizedBox(width: 8),
@@ -237,13 +264,13 @@ class _LinhaCalculo extends StatelessWidget {
               rotulo,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12.5, color: CardCreditoSeguro._apoio),
+              style: TextStyle(fontSize: 12.5, color: cores.apoio),
             ),
           ),
           const SizedBox(width: 8),
           ValorMonetario(
             valor,
-            estilo: const TextStyle(fontSize: 13, color: CardCreditoSeguro._texto),
+            estilo: TextStyle(fontSize: 13, color: cores.texto),
           ),
         ],
       ),
@@ -253,19 +280,20 @@ class _LinhaCalculo extends StatelessWidget {
 
 /// Rodapé "Próximas faturas · R$ X comprometidos" (modo por parcela).
 class _RodapeProximas extends ConsumerWidget {
-  const _RodapeProximas({required this.valor});
+  const _RodapeProximas({required this.valor, required this.cores});
   final int valor;
+  final CoresDestaque cores;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ocultar = ref.watch(ajustesProvider.select((a) => a.ocultarValores));
-    const estilo = TextStyle(fontSize: 12.5, color: CardCreditoSeguro._apoio);
+    final estilo = TextStyle(fontSize: 12.5, color: cores.apoio);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         // Os dois lados dividem a largura (2:3): numa linha só em telas
         // normais e sem estourar em telas estreitas com fonte grande.
-        const Flexible(
+        Flexible(
           flex: 2,
           child: Text('Próximas faturas', maxLines: 1, overflow: TextOverflow.ellipsis, style: estilo),
         ),
@@ -275,10 +303,10 @@ class _RodapeProximas extends ConsumerWidget {
           child: Text(
             '${Moeda.formatar(valor, ocultar: ocultar)} comprometidos',
             textAlign: TextAlign.right,
-            style: ValorMonetario.tabular(const TextStyle(
+            style: ValorMonetario.tabular(TextStyle(
               fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: PaletaLastro.ouroClaro,
+              fontWeight: FontWeight.w700,
+              color: cores.texto,
             )),
           ),
         ),

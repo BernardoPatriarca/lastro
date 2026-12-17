@@ -45,9 +45,12 @@ final List<int> coresCategoria = [
   for (final c in PaletaLastro.categorias) c.toARGB32(),
 ];
 
-/// Cores oferecidas ao criar/editar cartões: tons sóbrios e escuros, para o
-/// texto marfim do cartão ficar legível. Cartões antigos mantêm a cor que têm.
+/// Cores oferecidas ao criar/editar cartões. Primeiro os tons sóbrios da
+/// marca; depois cores vivas, parecidas com as dos cartões de banco. Todas
+/// são escuras o bastante para o texto marfim/branco do cartão ficar legível.
+/// Cartões antigos mantêm a cor que têm.
 const List<int> coresCartao = [
+  // Sóbrias
   0xFF23201A, // grafite
   0xFF5C4A22, // ouro escuro
   0xFF2F4A3C, // sálvia
@@ -55,6 +58,16 @@ const List<int> coresCartao = [
   0xFF5A3326, // terracota
   0xFF3E3550, // lilás
   0xFF3A4048, // ardósia
+  // Vivas
+  0xFF7B2CBF, // roxo
+  0xFF4338CA, // índigo
+  0xFF1D5FD1, // azul
+  0xFF0A8F8F, // turquesa
+  0xFF13955F, // esmeralda
+  0xFFB7791F, // âmbar
+  0xFFD9480F, // laranja
+  0xFFC92A2A, // vermelho
+  0xFFC2255C, // magenta
 ];
 
 /// Opções de cor de um formulário: a paleta e, se a cor atual (escolhida numa

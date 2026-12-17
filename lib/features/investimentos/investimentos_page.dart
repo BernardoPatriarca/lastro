@@ -197,14 +197,12 @@ class _LinhaInvestimento extends StatelessWidget {
   }
 }
 
-/// Patrimônio no bloco grafite: total, aporte líquido do mês em verde e a
-/// evolução mensal em linha ouro (área quase transparente).
+/// Patrimônio no bloco de destaque da marca (grafite no escuro, ouro suave no
+/// claro): total, aporte líquido do mês em verde e a evolução mensal em linha
+/// ouro (área quase transparente).
 class _CardPatrimonio extends ConsumerWidget {
   const _CardPatrimonio({required this.total});
   final int total;
-
-  static const _texto = PaletaLastro.marfim;
-  static const _apoio = PaletaLastro.apoioEscuro;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -213,8 +211,9 @@ class _CardPatrimonio extends ConsumerWidget {
     final entradas = mensal.entries.toList();
     final temHistorico = entradas.any((e) => e.value != 0);
     final maximo = entradas.fold<int>(0, (m, e) => e.value > m ? e.value : m);
-    const cor = PaletaLastro.ouro;
-    final verde = CoresLastro.escuro.positivo;
+    final cores = CoresDestaque.marca(context);
+    final cor = cores.barra;
+    final verde = cores.positivo;
 
     // Aportes − resgates com data no mês atual (só exibição).
     final hoje = DateTime.now();
@@ -225,9 +224,10 @@ class _CardPatrimonio extends ConsumerWidget {
       if (m.tipo == TipoMovimentoInvestimento.resgate) aporteMes -= m.valor;
     }
     final nomeMes = FormatoData.mes(hoje);
-    final pequeno = Theme.of(context).textTheme.bodySmall!.copyWith(color: _apoio, fontSize: 12.5);
+    final pequeno = Theme.of(context).textTheme.bodySmall!.copyWith(color: cores.apoio, fontSize: 12.5);
 
     return BlocoDestaque(
+      cores: cores,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,11 +236,11 @@ class _CardPatrimonio extends ConsumerWidget {
           const SizedBox(height: 2),
           ValorMonetario(
             total,
-            corMoeda: _apoio,
-            estilo: const TextStyle(
+            corMoeda: cores.apoio,
+            estilo: TextStyle(
               fontSize: 36,
               height: 1.15,
-              color: _texto,
+              color: cores.texto,
               letterSpacing: -0.5,
             ),
           ),
@@ -253,7 +253,7 @@ class _CardPatrimonio extends ConsumerWidget {
                 text: '${aporteMes > 0 ? '+ ' : '− '}'
                     '${Moeda.formatar(aporteMes.abs(), ocultar: ocultar)}',
                 style: TextStyle(
-                  color: aporteMes > 0 ? verde : CoresLastro.escuro.negativo,
+                  color: aporteMes > 0 ? verde : cores.negativo,
                   fontWeight: FontWeight.w600,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -293,14 +293,14 @@ class _CardPatrimonio extends ConsumerWidget {
                       ),
                       lineTouchData: LineTouchData(
                         touchTooltipData: LineTouchTooltipData(
-                          getTooltipColor: (_) => PaletaLastro.marfim,
+                          getTooltipColor: (_) => cores.texto,
                           getTooltipItems: (spots) => [
                             for (final s in spots)
                               LineTooltipItem(
                                 '${FormatoData.mesAno(entradas[s.x.toInt()].key.primeiroDia)}\n'
                                 '${Moeda.formatar(entradas[s.x.toInt()].value, ocultar: ocultar)}',
-                                const TextStyle(
-                                  color: PaletaLastro.grafite,
+                                TextStyle(
+                                  color: cores.fundo,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
