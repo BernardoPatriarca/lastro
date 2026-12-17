@@ -1,7 +1,7 @@
 name: lastro
 description: "Lastro: finanças pessoais offline, com crédito seguro."
 publish_to: 'none'
-version: 1.1.1+5
+version: 1.1.2+6
 
 environment:
   sdk: ^3.13.7
